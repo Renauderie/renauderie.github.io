@@ -738,7 +738,7 @@ function spot(type,zone){
  return null}
 function spawnFor(c,hidden){const zone=c.zones.length>1&&Math.random()<.5?c.zones[0]:c.zones[c.zones.length>1?1:0];const p=spot(c.item,zone);if(!p)return;const it={type:c.item,x:p[0],y:p[1],hidden,ph:Math.random()*6};
  if(!hidden){it.m=new THREE.Mesh(c.item==='fleur'?flowerGeo[rnd(FLOWERC.length)]:itemGeo[c.item],vmat);it.m.castShadow=true;it.m.scale.setScalar(1.6);it.m.position.set(it.x*S,.05,it.y*S);scene.add(it.m)}items.push(it)}
-function refill(){for(const c of CH){if(!c.unlocked)continue;const vis=items.filter(i=>i.type===c.item&&!i.hidden).length;if(vis<5)spawnFor(c,false)}}
+function refill(){const a=CH[active];let tot=items.filter(i=>!i.hidden).length;for(const c of CH){if(!c.unlocked)continue;const own=a&&a.item===c.item;const vis=items.filter(i=>i.type===c.item&&!i.hidden).length;if(vis<(own?4:1)&&tot<14){spawnFor(c,false);tot++}}}
 
 /* ---------- déplacements ---------- */
 function canAt(x,y,kind){return[[x-4,y-4],[x+4,y-4],[x-4,y],[x+4,y]].every(([a,b])=>pass(Math.floor(a/T),Math.floor(b/T),kind))}
@@ -1583,7 +1583,7 @@ function gHud(){const now=Date.now(),L=[];
  if(demand)L.push(`${demand.txt} · ${fmt((demand.until-now)/1000)}`);
  const el=$('gBan'),sig=L.join('|');if(sig!==banSig){banSig=sig;el.innerHTML=L.join('<br>');el.style.display=L.length?'block':'none';const b=$('gStop');if(b)b.onclick=()=>{if(mini){mini.t=1e9;miniUpdate(0)}}}}
 function arrowTo(x,y,u,col){const W2=ov.width,H2=ov.height,m=u*10;if(x>m&&x<W2-m&&y>m*2.4&&y<H2-m*3)return;const cx=W2/2,cy=H2/2,a=Math.atan2(y-cy,x-cx),r=Math.min(W2/2-m,H2/2-m*2.4);const ax=cx+Math.cos(a)*r,ay=cy+Math.sin(a)*r;oc.save();oc.translate(ax,ay);oc.rotate(a);oc.fillStyle='#20170f';oc.beginPath();oc.moveTo(u*5,0);oc.lineTo(-u*3,-u*4);oc.lineTo(-u*3,u*4);oc.fill();oc.fillStyle=col;oc.beginPath();oc.moveTo(u*3.6,0);oc.lineTo(-u*2,-u*2.8);oc.lineTo(-u*2,u*2.8);oc.fill();oc.restore()}
-function gDraw(u){if(demand){const o=demand.o;const[x,y,ok]=scr(o.px*S,hgt(o)+.75,o.py*S);if(ok){const w=u*9,h=u*8;oc.fillStyle='#20170f';oc.fillRect(x-w/2-u*.6,y-h-u*.6,w+u*1.2,h+u*1.2);oc.fillStyle='#fffbea';oc.fillRect(x-w/2,y-h,w,h);oc.fillRect(x-u,y,u*2,u);
+function gDraw(u){const ac=CH[active];if(ac&&!driving){oc.font=`700 ${Math.round(u*3.8)}px Nunito,sans-serif`;oc.textAlign='center';for(const it of items){if(it.hidden||!it.m)continue;const d=Math.hypot(it.x-ac.px,it.y-ac.py);if(d>5*T)continue;const[x,y,ok]=scr(it.x*S,.75,it.y*S);if(!ok)continue;const own=it.type===ac.item;const lab=ITEMS[it.type].n+(own?' ★':'');const w=oc.measureText(lab).width+u*2.4;oc.globalAlpha=Math.min(1,(5*T-d)/(1.5*T));oc.fillStyle=own?'#ffe066':'#fffbea';oc.fillRect(x-w/2,y-u*5,w,u*5);oc.strokeStyle='#20170f';oc.lineWidth=Math.max(1,u*.4);oc.strokeRect(x-w/2,y-u*5,w,u*5);oc.fillStyle='#20170f';oc.fillText(lab,x,y-u*1.4);oc.globalAlpha=1}oc.textAlign='start'}if(demand){const o=demand.o;const[x,y,ok]=scr(o.px*S,hgt(o)+.75,o.py*S);if(ok){const w=u*9,h=u*8;oc.fillStyle='#20170f';oc.fillRect(x-w/2-u*.6,y-h-u*.6,w+u*1.2,h+u*1.2);oc.fillStyle='#fffbea';oc.fillRect(x-w/2,y-h,w,h);oc.fillRect(x-u,y,u*2,u);
   if(demand.kind==='item'){const im=ITEMS[demand.item].img;const s2=Math.min((w-u*2)/im.width,(h-u*2)/im.height);oc.imageSmoothingEnabled=false;oc.drawImage(im,x-im.width*s2/2,y-h/2-im.height*s2/2,im.width*s2,im.height*s2)}else{heart(x-u*2.5,y-h+u*1.5,u)}
   arrowTo(x,y,u,'#ff8fb3')}}
  if(mini){const tg=miniTarget();if(tg){const[x,y]=scr(tg.x,1,tg.z);arrowTo(x,y,u,'#ffd25a')}}}
@@ -1762,7 +1762,7 @@ let chatAt=0;function butcherTick(){const now=Date.now();if(now<chatAt)return;ch
 /* ----- saisons ----- */
 {const mo=new Date().getMonth();
  if(mo===11){const g=new THREE.Group();const cm=lam({color:'#2f7a3a'});[[1.3,1.2,.6],[1.0,1.0,1.3],[.7,.9,1.95]].forEach(([r,h,y])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,8),cm);c.position.y=y;c.castShadow=true;g.add(c)});bx(g,.25,.4,.25,'#6b4423',0,.2,0);const bm=['#ff4a4a','#ffd25a','#5fb0e0','#ffffff'].map(c=>new THREE.MeshBasicMaterial({color:c}));for(let i=0;i<18;i++){const a=i*2.4,y=.6+(i/18)*1.6,r=1.2-(i/18)*.85;const m=new THREE.Mesh(BOX,bm[i%4]);m.scale.setScalar(.13);m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);g.add(m)}const st=new THREE.Mesh(BOX,bm[1]);st.scale.setScalar(.25);st.position.y=2.5;st.rotation.z=.78;g.add(st);g.position.set(33.5,0,50.5);scene.add(g);OBJS.push({id:'sapin',n:'le sapin de Noël',r:[32.6,49.6,34.4,51.4]});
-  if(GM.xmas!==todayKey()){GM.xmas=todayKey();{const f=()=>{if($('ovIntro').classList.contains('show')||$('coach').classList.contains('show'))return setTimeout(f,4000);toast('C’est bientôt Noël à la Renauderie : un sapin est apparu dans le jardin !',3600)};setTimeout(f,9000)}}}
+  if(GM.xmas!==todayKey()){GM.xmas=todayKey();{const f=()=>{if($('ovIntro').classList.contains('show')||$('ovName').classList.contains('show')||$('coach').classList.contains('show'))return setTimeout(f,4000);toast('C’est bientôt Noël à la Renauderie : un sapin est apparu dans le jardin !',3600)};setTimeout(f,9000)}}}
  if(mo===9){for(const[x,z]of[[27.5,53.5],[29,53.7],[31.2,53.4],[16,59.5]]){bxs(.6,.45,.6,'#ff7a1a',x,.23,z);bxs(.08,.15,.08,'#3a6a2a',x,.5,z)}}}
 
 
@@ -1940,7 +1940,7 @@ function draw(now,dt){const c=CH[active];const t=now/1000;
  CH.forEach((o,i)=>{if(!o.unlocked)return;if(o.heart>0){const[x,y,ok]=scr(o.px*S,hgt(o)+.25+((now/600)%1)*.5,o.py*S);if(ok)heart(x+u*4,y,u)}else if(o.mood<25&&i!==active){const[x,y,ok]=scr(o.px*S,hgt(o)-.1,o.py*S);if(ok){oc.fillStyle='#6fa8ff';oc.fillRect(x+u*3,y+((now/60)%8)*u*.5,u,u*2)}}});gDraw(u)}
 function heart(x,y,u){oc.fillStyle='#20170f';oc.fillRect(x-u*.5,y-u*.5,u*6,u*5);oc.fillStyle='#ff5a8a';oc.fillRect(x,y,u*2,u*2);oc.fillRect(x+u*3,y,u*2,u*2);oc.fillRect(x,y+u,u*5,u*2);oc.fillRect(x+u,y+u*3,u*3,u)}
 
-rollQuests();GM.up.forEach(buildUp);gReady=true;updStar();xpUpdate();updZones();updateFlair();hudSlow();$('score').onclick=()=>{sfx('click');openG('n')};if(!GM.hudTip){GM.hudTip=1;{const f=()=>{if($('ovIntro').classList.contains('show')||$('coach').classList.contains('show'))return setTimeout(f,4000);toast('En haut à droite : le niveau de la Renauderie.\nTous les points de la famille le font monter et débloquent des lieux. Touche-le pour voir ce qui arrive.',5200)};setTimeout(f,12000)}}
+rollQuests();GM.up.forEach(buildUp);gReady=true;updStar();xpUpdate();updZones();updateFlair();hudSlow();$('score').onclick=()=>{sfx('click');openG('n')};if(!GM.hudTip){GM.hudTip=1;{const f=()=>{if($('ovIntro').classList.contains('show')||$('ovName').classList.contains('show')||$('coach').classList.contains('show'))return setTimeout(f,4000);toast('En haut à droite : le niveau de la Renauderie.\nTous les points de la famille le font monter et débloquent des lieux. Touche-le pour voir ce qui arrive.',5200)};setTimeout(f,12000)}}
 refill();refill();hudSlow();requestAnimationFrame(frame);
 addEventListener('visibilitychange',()=>{if(document.hidden){save();pushRemoteSave()}});
 }
