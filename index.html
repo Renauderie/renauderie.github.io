@@ -165,6 +165,12 @@ input{font:16px Nunito,sans-serif;padding:10px;border:3px solid var(--ink);borde
   <div id="gBody"></div>
   <button class="ghost" id="gClose">Fermer</button>
 </div></div>
+<div class="ov" id="ovName"><div class="card" style="text-align:center">
+  <h2 class="px">Comment tu t’appelles ?</h2>
+  <p>Ton prénom apparaîtra dans le classement de la famille.</p>
+  <input id="nmInput" maxlength="18" placeholder="Ton prénom" style="width:100%;padding:10px;font-size:16px;box-sizing:border-box;margin:6px 0 10px">
+  <button class="big px" id="nmGo">C’est parti !</button>
+</div></div>
 <div class="ov" id="ovLb"><div class="card">
   <h2 class="px">Classement</h2>
   <p id="lbInfo"></p>
@@ -1342,19 +1348,27 @@ function showUnlock(i){const c=CH[i];const a=$('unArt'),g=a.getContext('2d');g.c
 
 /* ---------- intro ---------- */
 {const g=$('introArt').getContext('2d');CH.forEach((c,i)=>{const x=30+i*60;g.fillStyle=i?'#cbbd9f':c.bg;g.beginPath();g.arc(x,32,28,0,7);g.fill();g.lineWidth=3;g.strokeStyle='#20170f';g.stroke();if(i===0){g.save();g.beginPath();g.arc(x,32,26,0,7);g.clip();g.drawImage(c.img,x-30,2,60,60);g.restore()}else{g.fillStyle='#20170f';g.font='22px "Press Start 2P",monospace';g.textAlign='center';g.fillText('?',x,44)}})}
-document.body.classList.add('intro');$('bPlay').onclick=()=>{$('ovIntro').classList.remove('show');document.body.classList.remove('intro');audioInit();sfx('unlock');save();tutoStart()};
+document.body.classList.add('intro');$('bPlay').onclick=()=>{$('ovIntro').classList.remove('show');document.body.classList.remove('intro');audioInit();sfx('unlock');if(!pname){$('ovName').classList.add('show');setTimeout(()=>{try{$('nmInput').focus()}catch(e){}},300)}else{save();tutoStart()}};
+$('nmGo').onclick=()=>{const v=$('nmInput').value.trim().slice(0,18);if(!v){$('nmInput').focus();return}pname=v;$('ovName').classList.remove('show');sfx('unlock');save();lastPushed=-1;try{push()}catch(e){}toast(`Bonne partie, ${pname} !`,2400);tutoStart()};$('nmInput').onkeydown=e=>{if(e.key==='Enter')$('nmGo').click()};
 $('bHelp').onclick=()=>{$('ovIntro').classList.add('show');document.body.classList.add('intro');sfx('click')};
 if(hadSave)$('bPlay').textContent='Reprendre';
 
 /* ---------- classement ---------- */
 let db=null,uid=null,board=[],lastPush=0,lastPushed=-1;
-function openLb(){const done=allUnlocked();$('lbInfo').textContent=!db?'Le classement partagé n’est pas disponible ici.':done?(pname?`Tu joues sous le nom ${pname}.`:'Choisis un pseudo pour entrer dans le classement.'):`Débloque les 7 personnages pour entrer dans la compétition (${CH.filter(c=>c.unlocked).length}/7).`;$('lbName').style.display=db?'block':'none';$('lbInput').value=pname;renderLb();$('ovLb').classList.add('show')}
+function openLb(){const done=allUnlocked();$('lbInfo').textContent=!db?'Le classement partagé n’est pas disponible ici.':done?(pname?`Tu joues sous le nom ${pname}.`:'Choisis un pseudo pour entrer dans le classement.'):`Débloque tous les personnages pour entrer dans le classement général (${CH.filter(c=>c.unlocked).length}/${CH.length}). En attendant, tu participes déjà au défi de la semaine (menu ★).`;$('lbName').style.display=db?'block':'none';$('lbInput').value=pname;renderLb();$('ovLb').classList.add('show')}
 function renderLb(){const ol=$('lbList');ol.textContent='';if(!board.length){const li=document.createElement('li');li.textContent='Personne pour l’instant.';ol.append(li);return}board.filter(r=>(Number(r.score)||0)>0).forEach((r,i)=>{const li=document.createElement('li');const n=document.createElement('span');n.textContent=`${i+1}. ${String(r.name||'?').slice(0,18)}`;const s=document.createElement('b');s.textContent=Number(r.score)||0;li.append(n,s);ol.append(li)})}
 $('bLb').onclick=openLb;$('bSnd').onclick=()=>{AU.on=!AU.on;try{localStorage.setItem('b17snd',AU.on?'1':'0')}catch(e){}audioInit();updSnd();sfx('click')};updSnd();$('lbClose').onclick=()=>$('ovLb').classList.remove('show');
 $('lbSave').onclick=()=>{const v=$('lbInput').value.trim().slice(0,18);if(!v)return;pname=v;save();lastPushed=-1;push();openLb()};
 function push(){if(!db||!uid||!pname)return;const s=allUnlocked()?total():0;const sig=s+'|'+GM.wn+'|'+GM.sent.length;if(sig===lastPushed)return;lastPushed=sig;lastPush=Date.now();try{db.doc('scores/'+uid).set({name:pname,score:s,t:Date.now(),u:uid,wk:GM.wk,wn:GM.wk===weekKey()?GM.wn:0,gifts:GM.sent.slice(-10)}).catch(()=>{})}catch(e){}}
-function pushRemoteSave(){if(!db||!uid)return;try{db.doc('data/users/'+uid+'/save').set(state()).catch(()=>{})}catch(e){}}
-(async()=>{try{if(!window.claude||!claude.use)return;const d=await claude.use('db');if(!d)return;db=d;try{const u=await claude.use('user');if(u)uid=await u.id()}catch(e){}
+function pushRemoteSave(){if(!db||!uid||!window.claude)return;try{db.doc('data/users/'+uid+'/save').set(state()).catch(()=>{})}catch(e){}}
+const SB_URL='https://yhafsfbogkrkosnufslz.supabase.co',SB_KEY='sb_publishable_p_bHdaVDDv1YtzZBf8UYQw_IqxMxAZS';
+function sbAdapter(sb){const map=r=>({name:r.name,score:r.score,u:r.id,wk:r.wk,wn:r.wn,gifts:r.gifts||[],t:Date.parse(r.updated_at)||0});
+ const q=(field,lim)=>({orderBy(f){field=f;return this},limit(n){lim=n;return this},onSnapshot(cb,err){const col=field==='t'?'updated_at':field||'score';const run=async()=>{try{const{data,error}=await sb.from('players').select('id,name,score,wk,wn,gifts,updated_at').order(col,{ascending:false}).limit(lim||50);if(error)throw error;cb({docs:(data||[]).map(r=>{const d=map(r);return{id:r.id,data:()=>d}})})}catch(e){err&&err(e)}};run();const t=setInterval(run,20000);return()=>clearInterval(t)}});
+ return{doc(p){return{async set(o){if(!p.startsWith('scores/'))return;const{error}=await sb.from('players').upsert({id:uid,name:String(o.name||'').slice(0,18)||'?',score:Math.max(0,Math.floor(o.score||0)),wk:o.wk||null,wn:o.wn||0,gifts:o.gifts||[],updated_at:new Date().toISOString()});if(error)throw error},async get(){return{exists:false,data:()=>null}}}},collection(){return q('score',20)}}}
+async function sbInit(){if(!SB_KEY||SB_KEY.startsWith('__'))return;await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';s.onload=ok;s.onerror=ko;document.head.append(s)});
+ const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'b17auth'}});let{data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}uid=session.user.id;db=sbAdapter(sb);
+ try{db.collection('scores').orderBy('score','desc').limit(20).onSnapshot(s=>{board=s.docs.map(x=>x.data());renderLb()},()=>{})}catch(e){}lastPushed=-1;push()}
+(async()=>{try{if(!window.claude||!claude.use){await sbInit();return}const d=await claude.use('db');if(!d)return;db=d;try{const u=await claude.use('user');if(u)uid=await u.id()}catch(e){}
  try{db.collection('scores').orderBy('score','desc').limit(20).onSnapshot(s=>{board=s.docs.map(x=>x.data());renderLb()},()=>{})}catch(e){}
  if(uid){try{const snap=await db.doc('data/users/'+uid+'/save').get();if(snap.exists&&!(snap.metadata&&snap.metadata.fromCache)){const r=JSON.parse(JSON.stringify(snap.data()));const rt=(r.ch||[]).reduce((a,c)=>a+(c.pts||0),0)+(r.bonus||0);if(rt>total()){apply(r);hudSlow()}}}catch(e){}}
 }catch(e){}})();
