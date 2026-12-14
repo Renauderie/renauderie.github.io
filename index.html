@@ -160,7 +160,8 @@ input{font:16px Nunito,sans-serif;padding:10px;border:3px solid var(--ink);borde
 </div></div>
 
 <div class="ov" id="ovG"><div class="card">
-  <h2 class="px">La Renauderie · <span id="gStars"></span></h2>
+  <h2 class="px">La Renauderie</h2>
+  <p id="gStars" style="margin:2px 0 4px;font-weight:800;font-size:14px"></p>
   <div id="gTabs"><button data-t="n">Niveaux</button><button data-t="q">Quêtes</button><button data-t="m">Défis</button><button data-t="f">Amitiés</button><button data-t="u">Améliorer</button><button data-t="a">Album</button><button data-t="w">Semaine</button></div>
   <div id="gBody"></div>
   <button class="ghost" id="gClose">Fermer</button>
@@ -1591,7 +1592,7 @@ function gDraw(u){if(demand){const o=demand.o;const[x,y,ok]=scr(o.px*S,hgt(o)+.7
 let gTab='q';
 function el2(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function openG(t){if(t)gTab=t;rollQuests();renderG();$('ovG').classList.add('show')}
-function renderG(){const b=$('gBody');b.textContent='';$('gStars').textContent=`${GM.stars} ★`;document.querySelectorAll('#gTabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===gTab));
+function renderG(){const b=$('gBody');b.textContent='';$('gStars').textContent=`Tes étoiles : ${GM.stars} ★ (à dépenser dans « Améliorer »)`;document.querySelectorAll('#gTabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===gTab));
  if(gTab==='n'){const l=gLevel(),cur=LVX[l-1]||0,nx=LVX[l];b.append(el2('p','gh',`Niveau ${l} de la Renauderie`));const bar=el2('div','bar');const i=el2('i');i.style.width=(nx?Math.min(100,(GM.xp-cur)/(nx-cur)*100):100)+'%';bar.append(i);b.append(bar,el2('p','gs',nx?`${Math.floor(GM.xp)} / ${nx} pts points de la famille`:'Niveau maximum !'),el2('p','gs','Comment ça marche : chaque point gagné par n’importe quel perso compte pour toute la famille. Plus la famille a de points, plus la Renauderie monte de niveau et débloque de nouveaux lieux, visiteurs et interactions. Les ★ sont à part : on les gagne avec les quêtes, défis, demandes et imprévus, et on les dépense dans l’onglet Améliorer.'));
   for(let k=2;k<LVUN.length;k++){const r=el2('div','grow'+(l>=k?' done':''));r.append(el2('span','',`${l>=k?'✔ ':'🔒 '}Niveau ${k}`),el2('small','',`${LVX[k-1]} pts`));for(const u of LVUN[k])r.append(el2('p','gs','• '+u));b.append(r)}}
  if(gTab==='q'){b.append(el2('p','gh','Quêtes du jour (nouvelles chaque jour)'));for(const id of GM.q){const q=QUESTS.find(x=>x.id===id);const n=Math.min(q.n,GM.qp[id]||0),dn=GM.qd.includes(id);const r=el2('div','grow'+(dn?' done':''));r.append(el2('span','',`${dn?'✔ ':''}${q.t}`),el2('small','',`${n}/${q.n} · ${q.r} ★`));const bar=el2('div','bar');const i=el2('i');i.style.width=(n/q.n*100)+'%';bar.append(i);r.append(bar);b.append(r)}
