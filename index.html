@@ -258,6 +258,9 @@ set(66,144,78,154,WALL);set(67,145,77,153,FL);set(71,144,72,144,DOOR);set(67,149
 set(81,144,93,153,WALL);set(82,145,92,152,FL);set(86,144,87,144,DOOR);set(82,148,89,148,FURN);set(91,148,92,148,FURN);
 /* maisons du bourg */
 for(const x of[40,52,64,76])NBRS.push([x,180,x+7,186,'']);for(const x of[-2,10,24])NBRS.push([x,181,x+7,187,'']);for(const q of NBRS.slice(-7))set(q[0],q[1],q[2]-1,q[3]-1,NBR);
+for(const[x0,z0,x1,z1]of NBRS){set(x0,z0,x1-1,z1-1,WALL);set(x0+1,z0+1,x1-2,z1-2,FL);const mx=Math.floor((x0+x1)/2)-1,mz=Math.floor((z0+z1)/2)-1;if(x0>=97)set(x0,mz,x0,mz+1,DOOR);else if(z1<=42)set(mx,z1-1,mx+1,z1-1,DOOR);else set(mx,z0,mx+1,z0,DOOR)}
+/* sellerie et poulailler visitables */
+set(15,57,17,59,WALL);set(16,58,16,58,FL);set(17,58,17,58,DOOR);set(43,81,44,82,TERR);set(43,83,44,83,DOOR);
 /* véhicules, nez vers la route : [type, centre x, centre z, largeur, longueur] */
 const CARS=[['fourgon',14,42.9,1.95,5.1,1],['van',9.25,42.9,1.95,4.3,1],['fiesta',27.8,42.95,1.72,4.0,1],['mercedes',33.4,42.9,1.85,4.8,1],['remorque',25.6,49.4,1.6,2.6,0]];
 const BIKES=[{kid:0,col:'#2f6db5',x:26.6,z:52.3},{kid:0,col:'#c0392b',x:26.6,z:53.4},{kid:1,col:'#ff7ab0',x:26.6,z:54.5}];let biking=null;
@@ -320,16 +323,16 @@ for(const k in ITEMS){const it=ITEMS[k];it.img=mk(it.rows,it.pal)}
 /* Couleurs provisoires, à ajuster avec les photos */
 const CH=[
  {id:'pooky',bg:'#ffd25a',name:'Pooky',desc:'le chien de Maé',kind:'dog',ears:'up',harness:'#d62b2b',item:'os',zones:['garden'],likes:['os','jambon'],pal:{o:'#0e0e10',b:'#1c1c1f',l:'#2a2a2e',e:'#3a2a1e',n:'#050505',c:'#d62b2b',i:'#4a3430'},x:24,y:56},
- {id:'jp',hs:1.1,bg:'#9fd3f0',name:'JP',desc:'le grand-père de Maé',kind:'human',v:'short',glasses:'#1a1a1a',tee:true,item:'oeuf',zones:['garden'],likes:['oeuf','pomme'],pal:{o:'#2a1e1a',h:'#cfcfcf',s:'#dca27c',e:'#2a2a2a',g:'#1a1a1a',m:'#9a4a3f',t:'#232326',p:'#3b5d8c',k:'#b08a5a'},x:33,y:57},
- {id:'mae',bg:'#ffb3c7',name:'Maé',desc:'la grande sœur',kind:'human',v:'long',glasses:'#e0201b',item:'fleur',zones:['garden'],likes:['fleur','pomme'],pal:{o:'#2a1e1a',h:'#5a3a22',s:'#ecc09c',e:'#3a2416',g:'#e0201b',m:'#c9706a',t:'#1f1f23',p:'#3a3a40',k:'#2a6fd6'},x:22,y:70},
+ {id:'jp',hs:1.1,bg:'#9fd3f0',name:'JP',desc:'le grand-père de Maé, qui cuisine pour tout le monde',kind:'human',v:'short',glasses:'#1a1a1a',tee:true,item:'oeuf',zones:['garden'],likes:['oeuf','pomme'],pal:{o:'#2a1e1a',h:'#cfcfcf',s:'#dca27c',e:'#2a2a2a',g:'#1a1a1a',m:'#9a4a3f',t:'#232326',p:'#3b5d8c',k:'#b08a5a'},x:33,y:57},
+ {id:'mae',bg:'#ffb3c7',name:'Maé',desc:'la grande sœur, qui révise pour devenir agricultrice',kind:'human',v:'long',glasses:'#e0201b',item:'fleur',zones:['garden'],likes:['fleur','pomme'],pal:{o:'#2a1e1a',h:'#5a3a22',s:'#ecc09c',e:'#3a2416',g:'#e0201b',m:'#c9706a',t:'#1f1f23',p:'#3a3a40',k:'#2a6fd6'},x:22,y:70},
  {id:'romeo',bg:'#f6c28b',name:'Roméo',desc:'le premier cheval de Maé',kind:'horse',blaze:true,socks:[0,2,3],item:'carotte',zones:['pre'],likes:['carotte','pomme'],pal:{o:'#24140c',b:'#7a3c1c',l:'#8f4a24',m:'#1a120e',e:'#111',n:'#e8c9c0',k:'#1b1410',w:'#f4f1ea'},x:26,y:10},
  {id:'polo',bg:'#c7e59a',name:'Polo',desc:'le chien de JP',kind:'dog',len:1.45,item:'jambon',zones:['house','garden'],likes:['jambon','os'],pal:{o:'#0d0d0f',b:'#1a1a1d',l:'#28282c',e:'#3a2a1e',n:'#050505',c:'#2b7bd6'},x:34,y:59},
  {id:'will',hs:1.12,bg:'#ffcf8a',name:'Will',desc:'le petit ami de Maé',kind:'human',v:'short',item:'ordi',zones:['house','garden'],likes:['ordi','jambon'],stripes:'#e2552b',pal:{o:'#2a1e1a',h:'#c8783a',s:'#f1c7a6',e:'#3a2a1e',m:'#b5654f',t:'#2e3033',p:'#4a4d52',k:'#1c1c1c'},x:38,y:68},
  {id:'euskal',bg:'#d7c4f0',name:'Euskal',desc:"l'autre cheval de Maé",kind:'horse',star:true,big:1.08,item:'pomme',zones:['pre'],likes:['pomme','carotte'],pal:{o:'#140c08',b:'#3e2216',l:'#4a2a1a',m:'#120c0a',e:'#111',n:'#6a3a22',k:'#120c0a',w:'#f4f1ea'},x:32,y:25},
- {id:'heliana',bg:'#ffe08a',name:'Heliana',desc:'la petite sœur de Maé, 9 ans',kind:'human',v:'long',kid:.72,item:'bonbon',zones:['garden','house'],likes:[],pal:{o:'#2a1e1a',h:'#3a2416',s:'#d29a6e',e:'#2a1a10',m:'#c9706a',t:'#f2b632',p:'#3f6fb5',k:'#f2f2f2'},x:22,y:66},
- {id:'eva',bg:'#bfe8dd',name:'Eva',desc:'la cousine d’Heliana, 12 ans',kind:'human',v:'long',glasses:'#3a3a3a',kid:.85,item:'livre',zones:['house','garden'],likes:[],pal:{o:'#2a1e1a',h:'#e8c66a',s:'#f1caa8',e:'#3a2a1e',g:'#3a3a3a',m:'#c9706a',t:'#5ab0a0',p:'#2b3a55',k:'#e6e6e6'},x:26,y:68},
- {id:'lily',bg:'#f3c4d6',name:'Lily',desc:'la mamie de Maé',kind:'human',v:'curly',item:'pelote',zones:['house','garden'],likes:[],pal:{o:'#2a1e1a',h:'#efd27a',s:'#f0c6a4',e:'#3a2a1e',m:'#c06a6a',t:'#b2557a',p:'#4a4a5a',k:'#5a3a2a'},x:42,y:77},
- {id:'kelian',bg:'#a8d8ff',name:'Kélian',desc:'le frère de Maé, fan de foot et de mode',kind:'human',v:'short',item:'ballon',zones:['garden','house'],likes:['ballon','bonbon'],hs:1.06,must:'#1e140e',stripes:'#c0392b',pal:{o:'#2a1e1a',h:'#1e140e',s:'#b9835a',e:'#2a1a10',m:'#b5654f',t:'#f4f4f4',p:'#2b2b33',k:'#f4f4f4'},x:24,y:62}
+ {id:'heliana',bg:'#ffe08a',name:'Heliana',desc:'la petite sœur de Maé, 9 ans, fan de séries, de son portable et du PSG',kind:'human',v:'long',kid:.72,item:'bonbon',zones:['garden','house'],likes:[],pal:{o:'#2a1e1a',h:'#3a2416',s:'#d29a6e',e:'#2a1a10',m:'#c9706a',t:'#f2b632',p:'#3f6fb5',k:'#f2f2f2'},x:22,y:66},
+ {id:'eva',bg:'#bfe8dd',name:'Eva',desc:'la cousine d’Heliana, 12 ans, mordue de sport, de gym et d’athlétisme',kind:'human',v:'long',glasses:'#3a3a3a',kid:.85,item:'livre',zones:['house','garden'],likes:[],pal:{o:'#2a1e1a',h:'#e8c66a',s:'#f1caa8',e:'#3a2a1e',g:'#3a3a3a',m:'#c9706a',t:'#5ab0a0',p:'#2b3a55',k:'#e6e6e6'},x:26,y:68},
+ {id:'lily',bg:'#f3c4d6',name:'Lily',desc:'la mamie de Maé, amatrice de thé et de manucures',kind:'human',v:'curly',item:'pelote',zones:['house','garden'],likes:[],pal:{o:'#2a1e1a',h:'#efd27a',s:'#f0c6a4',e:'#3a2a1e',m:'#c06a6a',t:'#b2557a',p:'#4a4a5a',k:'#5a3a2a'},x:42,y:77},
+ {id:'kelian',bg:'#a8d8ff',name:'Kélian',desc:'le frère de Maé, fan de foot et de mode, opérateur de tracking aux courses',kind:'human',v:'short',item:'ballon',zones:['garden','house'],likes:['ballon','bonbon'],hs:1.06,must:'#1e140e',stripes:'#c0392b',pal:{o:'#2a1e1a',h:'#1e140e',s:'#b9835a',e:'#2a1a10',m:'#b5654f',t:'#f4f4f4',p:'#2b2b33',k:'#f4f4f4'},x:24,y:62}
 ];
 const SPEED={dog:72,human:56,horse:84};
 for(const c of CH){
@@ -491,7 +494,7 @@ for(const x of[32.5,43,46])props.push(box(x,.5,54.96,x+1.2,1.05,55.04,'#7fb8de')
 for(const z of[59.6])props.push(box(27.96,.5,z,28.04,1.05,z+1.2,'#7fb8de'));for(const x of[30])props.push(box(x,.5,54.96,x+1.2,1.05,55.04,'#7fb8de'));for(const z of[57,62,66,72])props.push(box(48.96,.5,z,49.04,1.05,z+1.2,'#7fb8de'));
 for(const z of[67,69.2])props.push(box(35.96,.5,z,36.04,1.05,z+1.2,'#7fb8de'));for(const x of[31,33])props.push(box(x,.5,65.96,x+1.2,1.05,66.04,'#7fb8de'));
 /* poulailler */
-props.push(box(42.1,0,80.1,45.9,1,83.9,'#7a4a24'),box(43.7,0,83.85,44.3,.6,83.95,'#2b1d14'),box(41.9,1,79.9,46.1,1.15,84.1,'#b8423a'),box(42.5,1.15,80.4,45.5,1.4,83.6,'#a03a33'));
+props.push(box(42.9,0,80.9,43.5,.45,81.4,'#c8a070'),box(44.5,0,80.9,45.1,.45,81.4,'#c8a070'),box(42.9,.7,81.6,45.1,.75,81.7,'#8a5a3a'));
 /* abri des chevaux (toit tôle blanche) et abreuvoir */
 
 props.push(box(36.15,0,35.05,36.85,.45,36.95,'#9a9a9a'),box(36.3,.45,35.2,36.7,.47,36.8,'#4aa3d8'));
@@ -501,7 +504,7 @@ props.push(box(36.15,0,35.05,36.85,.45,36.95,'#9a9a9a'),box(36.3,.45,35.2,36.7,.
 /* boîte aux lettres */
 props.push(box(16.35,0,45.3,16.5,.9,45.45,'#3a3a3a'),box(16.15,.9,45.15,16.7,1.25,45.6,'#2f6db5'));
 /* maisons voisines */
-for(const[x0,z0,x1,z1]of NBRS)props.push(box(x0,0,z0,x1,1.3,z1,'#e6dbc4'));
+for(const[x0,z0,x1,z1]of NBRS){const cx=(x0+x1)/2,cz=(z0+z1)/2;props.push(box(cx-.7,0,cz-.4,cx+.7,.72,cz+.4,'#8a5a3a'),box(cx-1.1,0,cz-.25,cx-.8,.45,cz+.25,'#6b4423'),box(cx+.8,0,cz-.25,cx+1.1,.45,cz+.25,'#6b4423'),box(x0+1.05,0,z0+1.05,x0+2.6,.45,z0+2.1,'#c0504a'),box(x0+1.05,.45,z0+1.05,x0+1.4,.8,z0+2.1,'#f2e6c8'),box(x1-2.6,0,z1-1.9,x1-1.05,.5,z1-1.15,'#3f5a8a'),box(x1-1.6,0,z0+1.05,x1-1.05,1.1,z0+1.45,'#2a2a2a'))}
 /* arbres : troncs */
 for(const[tx,ty]of trees)props.push(box(tx+.32,0,ty+.32,tx+.68,1.3,ty+.68,'#5b3a22'));
 inst(props,lam({}));inst(hedges,lam({}));
@@ -571,7 +574,7 @@ function gable(x0,z0,x1,z1,yb,yr,o=.3,transp=false){const g=new THREE.Group(),xm
  const m=new THREE.Mesh(geo,lam({map:roofTex,transparent:transp,side:THREE.DoubleSide}));m.castShadow=true;g.add(m);
  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute([x0,yb,z0, x1,yb,z0, xm,yr-.05,z0, x1,yb,z1, x0,yb,z1, xm,yr-.05,z1],3));gg.computeVertexNormals();
  const gm=new THREE.Mesh(gg,lam({color:'#e6dbc4',transparent:transp,side:THREE.DoubleSide}));gm.castShadow=true;g.add(gm);scene.add(g);return{g,xm,X1,yb,yr}}
-for(const[x0,z0,x1,z1]of NBRS)gable(x0,z0,x1,z1,1.3,3);
+for(const[x0,z0,x1,z1]of NBRS){const r=gable(x0,z0,x1,z1,1.3,3,.3,true);FADE.push({g:r.g,r:[x0,z0,x1-1,z1-1],op:1})}
 /* toit en L : bloc nord (faîtage est-ouest) + aile est (faîtage nord-sud) */
 const roof=new THREE.Group();scene.add(roof);
 function gableR(x0,z0,x1,z1,yb,yr,alongX){if(!alongX){const r=gable(x0,z0,x1,z1,yb,yr,.3,true);roof.add(r.g);return r}
@@ -764,7 +767,7 @@ addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')setZoom(zoom/1.25);if
 const $=id=>document.getElementById(id);
 const strip=$('strip');
 CH.forEach((c,i)=>{const s=document.createElement('button');s.className='slot';s.id='slot'+i;const cvs=document.createElement('canvas');cvs.width=cvs.height=160;{const g2=cvs.getContext('2d');g2.fillStyle=c.bg;g2.beginPath();g2.arc(80,80,78,0,7);g2.fill();g2.save();g2.beginPath();g2.arc(80,80,78,0,7);g2.clip();g2.drawImage(c.img,0,0);g2.restore()}s.append(cvs);const q=document.createElement('b');q.className='px';q.textContent='?';s.append(q);const sp=document.createElement('span');sp.className='px';sp.textContent=c.name;s.append(sp);s.append(document.createElement('em'));if(c.id==='mae')s.append(document.createElement('s'));s.onclick=()=>{if(driving){toast('Maé est au volant du fourgon.',1500);return}if(c.inVan){toast(`${c.name} est dans le van.`,1500);return}if(c.unlocked)select(i);else toast(CH[i-1].unlocked?`Personnage mystère : trouve 10 ${ITEMS[CH[i-1].item].p} avec ${CH[i-1].name} pour le découvrir`:'Personnage mystère…')};strip.append(s)});
-function select(i){if(biking)dropBike();active=i;CH[i].lastJoy=Date.now();hudSlow();save()}
+function select(i){if(CH[i]&&CH[i].work){toast('Kélian est au travail (opérateur de tracking aux courses). Il revient bientôt !',2400);return}if(biking)dropBike();active=i;CH[i].lastJoy=Date.now();hudSlow();save()}
 function refreshStrip(){CH.forEach((c,i)=>{const s=$('slot'+i);s.classList.toggle('on',i===active);s.classList.toggle('lock',!c.unlocked);const em=s.querySelector('em');em.style.display=c.unlocked?'block':'none';em.style.background=c.mood<25?'#4b7bd6':c.mood<60?'#ffd25a':'#5cc86a';s.querySelector('span').textContent=c.unlocked?c.name:'???';s.setAttribute('aria-label',c.unlocked?`${c.name}, humeur ${Math.round(c.mood)}`:'Personnage mystère')})}
 /* météo et cycle jour/nuit */
 const WX={soleil:{sun:1,hemi:1,sky:'#a8d8f0',fog:0,rain:0,l:'Soleil'},nuages:{sun:.65,hemi:.93,sky:'#b4c2ce',fog:0,rain:0,l:'Nuageux'},pluie:{sun:.5,hemi:.88,sky:'#9aa6b2',fog:.06,rain:.55,l:'Pluie'},brume:{sun:.6,hemi:.9,sky:'#c6ccd2',fog:.28,rain:0,l:'Brouillard'}};
@@ -1153,6 +1156,37 @@ const ACTS=[
  {l:'Doubler dans la file',a:c=>!!c.kid||c.id==='kelian',t:O('etal','ticket'),p:[-4,0],m:[6],an:'run',s:'{a} essaie de doubler… Mme Dupuis le renvoie au bout de la file !'},
  {l:'Papoter dans la file',a:ak('human'),t:NP('Mme Dupuis','M. Lucien','Gisèle'),p:[4,0],m:[6],an:'nudge',s:'{a} papote avec les clients qui attendent. Ça passe le temps.'},
  {l:'Se faire caresser dans la file',a:c=>c.kind!=='human',t:NP('Mme Dupuis','M. Lucien','Gisèle'),p:[4,0],m:[10],an:'wiggle',s:'Les clients qui attendent font des caresses à {a}.'},
+ {l:'Faire des saltos',a:aid('eva'),t:O('trampoline'),p:[10,0],m:[14],an:'bighop',s:'Eva enchaîne les saltos sur le trampoline. Quelle gymnaste !'},
+ {l:'Faire un tour de piste',a:aid('eva'),t:O('foot','tactique','ballons'),p:[10,0],m:[14],an:'run',s:'Eva fait un 400 m autour du terrain. Record battu !'},
+ {l:'Faire une séance de gym',a:aid('eva'),t:K('human'),p:[6,4],m:[10,-2],an:'hop',ta:'hop',s:'Eva fait faire une séance de gym à {t}. Ça tire !'},
+ {l:'Faire la course',a:aid('eva'),t:K('dog'),p:[6,6],m:[10,12],an:'run',ta:'run',s:'Eva fait la course avec {t}… et gagne au sprint !'},
+ {l:'Faire la roue',a:aid('eva'),t:K('horse'),p:[5,3],m:[10,4],an:'spin',s:'Eva fait la roue devant {t}, qui n’en revient pas.'},
+ {l:'Regarder sa série',a:aid('heliana'),t:O('tv'),p:[8,0],m:[16],an:'nudge',s:'Heliana regarde trois épisodes de sa série d’affilée.'},
+ {l:'Envoyer des messages',a:aid('heliana'),t:O('lit','tv','fauteuil','banc','tables'),p:[3,0],m:[10],an:'nudge',s:'Heliana envoie 47 messages à ses copines sur son portable.'},
+ {l:'Montrer une vidéo',a:aid('heliana'),t:K('human'),p:[4,3],m:[8,4],an:'arms',s:'Heliana montre une vidéo drôle à {t} sur son portable.'},
+ {l:'Parler du PSG',a:aid('heliana'),t:ID('kelian','will','jp','eva'),p:[6,5],m:[12,6],an:'arms',s:'Heliana parle du PSG avec {t}. Ici c’est Paris !'},
+ {l:'Chanter « Ici c’est Paris »',a:aid('heliana'),t:O('foot','tables','comptoir'),p:[5,0],m:[12],an:'spin',s:'Heliana chante « Ici c’est Paris ! » à pleins poumons.'},
+ {l:'Faire un selfie',a:aid('heliana'),t:K('dog'),p:[4,4],m:[10,4],an:'arms',s:'Heliana fait un selfie avec {t} pour ses copines.'},
+ {l:'Préparer un thé',a:aid('lily'),t:O('cuisiniere'),p:[6,0],m:[14],an:'cook',s:'Lily se prépare un thé au jasmin, le petit doigt levé.'},
+ {l:'Offrir une tasse de thé',a:aid('lily'),t:K('human'),p:[5,5],m:[8,8],an:'nudge',s:'Lily offre une tasse de thé à {t}.'},
+ {l:'Faire une manucure',a:aid('lily'),t:ID('mae','heliana','eva'),p:[6,6],m:[12,12],an:'arms',s:'Lily fait une manucure à {t} : vernis rose pailleté !'},
+ {l:'Se faire une manucure',a:aid('lily'),t:O('fauteuil','tv','canape_b','banc'),p:[4,0],m:[14],an:'arms',s:'Lily se fait une manucure bien tranquille.'},
+ {l:'Acheter du vernis',a:aid('lily','heliana','eva','mae'),t:O('portants','miroir'),p:[-3,0],m:[12],an:'nudge',s:'{a} achète un vernis à ongles (-3 points).'},
+ {l:'Prendre le thé au café',a:aid('lily'),t:O('tables','comptoir'),p:[4,0],m:[12],an:'nudge',s:'Lily prend un thé au café de la place.'},
+ {l:'Réviser ses cours d’agriculture',a:aid('mae'),t:O('lit','tables','biblio','pupitres','tv'),p:[8,0],m:[-4],an:'nudge',gx:'revise',s:'Maé révise pour devenir agricultrice : sols, cultures, élevage…'},
+ {l:'Mettre ses cours en pratique',a:aid('mae'),t:O('potager','poulailler'),p:[10,0],m:[8],an:'arms',gx:'revise',s:'Maé met ses cours d’agricultrice en pratique.'},
+ {l:'Faire réciter ses cours',a:aid('jp','lily','will'),t:ID('mae'),p:[5,6],m:[4,2],an:'nudge',gx:'revise',s:'{a} fait réciter ses cours à Maé : rotation des cultures, c’est bon !'},
+ {l:'Parler de son métier',a:aid('kelian'),t:K('human'),p:[4,2],m:[6,2],an:'arms',s:'Kélian explique son métier à {t} : il suit les chevaux en course avec des capteurs.'},
+ {l:'Lui dire de se dépêcher',a:aid('jp','mae','lily'),t:ID('kelian'),p:[3,0],m:[2,-2],an:'arms',s:'{a} : « Kélian, tu vas encore être en retard au boulot ! »'},
+ {l:'Menacer d’en faire du pâté',a:aid('jp'),t:K('dog'),p:[2,-2],m:[6,-8],an:'arms',ta:'shake',s:'JP à {t} : « Encore une bêtise et je fais de toi du pâté ! » (il ne le pense pas)'},
+ {l:'Menacer d’en faire des steaks',a:aid('jp'),t:K('horse'),p:[2,-2],m:[6,-8],an:'arms',ta:'shake',s:'JP à {t} : « Toi, tu vas finir en steak chez Freddy ! » (il ne le pense pas)'},
+ {l:'Cuisiner pour tout le monde',a:aid('jp'),t:O('cuisiniere'),p:[10,0],m:[10],an:'cook',gx:'jpcook',s:'JP cuisine pour toute la famille !'},
+ {l:'Goûter le plat de JP',a:c=>c.id!=='jp',t:ID('jp'),p:[5,4],m:[10,6],an:'hop',s:'{a} goûte le plat de JP : « Encore ! »'},
+ {l:'Boire un café chez eux',a:ak('human'),t:O('maison'),p:[4,0],m:[8],an:'nudge',s:'{a} boit un café et papote chez les voisins.'},
+ {l:'Regarder la télé chez eux',a:ak('human'),t:O('maison'),p:[3,0],m:[8],an:'nudge',s:'{a} regarde la télé chez les voisins.'},
+ {l:'Rendre un service',a:adult,t:O('maison'),p:[6,0],m:[4],an:'arms',s:'{a} aide les voisins à déplacer une armoire.'},
+ {l:'Fouiller la poubelle',a:ak('dog'),t:O('maison'),p:[-3,0],m:[10],an:'dig',s:'{a} fouille la poubelle des voisins. Quelle honte !'},
+ {l:'Dormir sur leur canapé',a:ak('dog'),t:O('maison'),p:[-2,0],m:[10],an:'sleep',dur:2.4,s:'{a} s’endort sur le canapé des voisins.'},
  {l:'Fermer la porte',a:c=>c.kind!=='horse',t:O('porte'),cond:flag('doors'),p:[8,0],m:[4],own:['jp',12],an:'arms',clear:'doors',s:'{a} ferme la porte. JP est soulagé.'},
  {l:'Chasser les rats',a:ak('dog'),t:O('poulailler'),cond:flag('rats'),p:[12,0],m:[8],own:['jp',12],an:'run',say:'Ouaf !',clear:'rats',s:'{a} chasse les rats du poulailler !'},
  {l:'Réparer son téléphone',a:aid('will','mae'),t:ID('jp'),cond:flag('phone'),p:[12,6],m:[6,15],an:'arms',ta:'hop',clear:'phone',s:'{a} répare le téléphone de JP. Ça remarche !'},
@@ -1547,6 +1581,8 @@ function gEv(e,d={}){try{
   if(a.gx==='splash')burst(d.c.px*S<-20?-27:-27,165,'#7fd3ff',18);
   if(a.gx==='treat')CH.forEach(o=>{if(o.unlocked&&o.kind==='human'){o.mood=Math.min(100,o.mood+6);o.heart=1.2}});
   if(a.gx==='queue'){const c=d.c;if(c.qWait)return;c.qWait=1;const w=14000+Math.random()*10000;setTimeout(()=>toast('Freddy : « … et donc mon frère m’a dit… Ah, c’est à qui ? »',2600),w*.45);setTimeout(()=>{c.qWait=0;const it=Math.random()<.7?'jambon':'os';reserve[it]=(reserve[it]||0)+1;c.pts+=8;c.mood=Math.min(100,c.mood+10);float(c.px,c.py,'+8','#ffd25a',hgt(c)+.3);sfx('coin');toast(`Enfin ! Freddy sert ${c.name} : ${art(it)} de la ferme de son frère (dans le sac). +8`,3200);stat('buy');hudSlow();save()},w)}
+  if(a.gx==='revise'){const m=byId('mae');if(m&&Date.now()<maeRevUntil){maeRevUntil=0;m.pts+=10;m.mood=Math.min(100,m.mood+15);setTimeout(()=>{toast('Maé a bien révisé à temps : +10 et un pas de plus vers son diplôme d’agricultrice !',3000);float(m.px,m.py,'+10','#ffd25a',hgt(m)+.3)},600)}}
+  if(a.gx==='jpcook')CH.forEach(o=>{if(o.unlocked&&!o.inVan){o.mood=Math.min(100,o.mood+8);o.heart=1}});
   if(a.gx==='usecarrot')reserve.carotte=Math.max(0,(reserve.carotte||0)-1);
   if(a.gx==='buy'){reserve[a.buy]=(reserve[a.buy]||0)+1;stat('buy');sfx('coin')}
   if(a.gx==='shoot')setTimeout(()=>ballKick(d.c,true),350);
@@ -1562,7 +1598,7 @@ function gEv(e,d={}){try{
 }catch(err){console.warn(err)}}
 
 /* ----- tick (chaque seconde) ----- */
-function gTick(s){const now=Date.now();rollQuests();xpUpdate();visitTick();zoneTick();butcherTick();
+function gTick(s){const now=Date.now();rollQuests();xpUpdate();visitTick();zoneTick();butcherTick();familyTick();
  if(demand){if(!demand.o.unlocked)demand=null;else if(now>demand.until){const o=demand.o;demand=null;o.mood=Math.max(0,o.mood-15);float(o.px,o.py,'Boude…','#9cc3ff',hgt(o)+.3);toast(`${o.name} boude : sa demande est restée sans réponse.`,2600)}}
  else if(!mini&&now>dmNext){newDemand();dmNext=now+240000+Math.random()*180000}
  if(gev){if(gev.e.check())endEvent(true);else if(now>gev.until)endEvent(false)}
@@ -1759,6 +1795,21 @@ const FREDDY=['Alors, je vous disais…','Mon frère, ses vaches, elles mangent 
 const CLIENTS=['Ça fait vingt minutes…','Il est bavard, hein !','Bon, c’est à qui ?','Je vais rater mon bus…','On sert le 12 ?','Moi je reviens demain.'];
 let chatAt=0;function butcherTick(){const now=Date.now();if(now<chatAt)return;chatAt=now+5500;const c=CH[active];const fr=fauna.find(f=>f.kind==='voisin'&&f.v.name==='Freddy');if(!fr||Math.hypot(c.px-fr.px,c.py-fr.py)>16*T)return;
  if(Math.random()<.6)float(fr.px,fr.py,FREDDY[Math.floor(Math.random()*FREDDY.length)],'#fff6b0',2.3);else{const cl=fauna.filter(f=>f.kind==='voisin'&&['Mme Dupuis','M. Lucien','Gisèle'].includes(f.v.name));const o=cl[Math.floor(Math.random()*cl.length)];if(o)float(o.px,o.py,CLIENTS[Math.floor(Math.random()*CLIENTS.length)],'#e8f0ff',2.2)}}
+/* ----- saisons ----- */
+/* ----- poulailler visitable + maisons voisines ----- */
+fadeGroup([[42.1,0,80.1,45.9,1,80.3,'#7a4a24'],[42.1,0,83.7,43,1,83.9,'#7a4a24'],[45,0,83.7,45.9,1,83.9,'#7a4a24'],[42.1,0,80.1,42.3,1,83.9,'#7a4a24'],[45.7,0,80.1,45.9,1,83.9,'#7a4a24'],[41.9,1,79.9,46.1,1.15,84.1,'#b8423a'],[42.5,1.15,80.4,45.5,1.4,83.6,'#a03a33']],[42,80,45,83]);
+for(const q of NBRS){const cx=(q[0]+q[2])/2,cz=(q[1]+q[3])/2;OBJS.push({id:'maison',n:q[4]?`la maison de ${q[4]}`:'la maison des voisins',r:[cx-.9,cz-.6,cx+.9,cz+.6]})}
+/* ----- vie de famille : JP menace, JP cuisine, Kélian au travail, Maé révise ----- */
+let jpThreatAt=Date.now()+200000,jpCookAt=Date.now()+300000,kelWorkAt=Date.now()+360000,maeRevAt=Date.now()+260000,maeRevUntil=0;
+const THREATS={pooky:'« Pooky a pissé sur ma voiture ! Je vais en faire du pâté ! »',polo:'« Polo, encore une bêtise et c’est la casserole ! »',romeo:'« Roméo, tu vas finir en steak chez Freddy ! »',euskal:'« Euskal, une ruade de plus et c’est la boucherie ! »',poules:'« Les poules, si vous pondez pas, c’est poule au pot dimanche ! »',bouc:'« Toi le bouc, je vais te transformer en civet ! »'};
+const PLATS=['un gratin dauphinois','une blanquette de veau','un poulet basquaise','des moules-frites','un pot-au-feu','une tartiflette','des crêpes pour le goûter','un bœuf bourguignon'];
+function familyTick(){const now=Date.now(),jp=byId('jp');if(!jp||!jp.unlocked||mini)return;
+ if(now>jpThreatAt){jpThreatAt=now+300000+Math.random()*240000;const an=CH.filter(o=>o.unlocked&&o.kind!=='human'&&THREATS[o.id]&&!o.inVan);const useHens=Math.random()<.25;const o=an.length&&!useHens?an[Math.floor(Math.random()*an.length)]:null;const line=o?THREATS[o.id]:Math.random()<.5?THREATS.poules:THREATS.bouc;
+  float(jp.px,jp.py,'Grrr !','#ff9a6a',hgt(jp)+.3);toast('JP menace : '+line+'\n(Il ne le pense pas, mais ça fait peur.)',3600);if(o){o.mood=Math.max(0,o.mood-6);float(o.px,o.py,'!','#ffd25a',hgt(o)+.3)}stat('threat')}
+ if(now>jpCookAt){jpCookAt=now+420000+Math.random()*240000;const p=PLATS[Math.floor(Math.random()*PLATS.length)];jp.pts+=5;CH.forEach(o=>{if(o.unlocked&&!o.inVan){o.mood=Math.min(100,o.mood+(o.kind==='human'?12:6));o.heart=1.2}});toast(`À table ! JP a cuisiné ${p} pour tout le monde.`,3400);float(jp.px,jp.py,'À table !','#fff6b0',hgt(jp)+.4);hudSlow()}
+ const k=byId('kelian');if(k&&k.unlocked){if(k.work){if(now>k.work){k.work=0;k.inVan=false;k.g.visible=true;k.px=21*T;k.py=50*T;k.mood=Math.min(100,k.mood+10);toast('Kélian est rentré du travail. Il a suivi toutes les courses de l’après-midi !',2800);hudSlow()}}
+  else if(now>kelWorkAt&&CH[active]!==k&&!(riding&&(riding.r===k||(riding.e&&riding.e.r===k)))&&!(driving&&driving.r===k)&&!(biking&&biking.c===k)){kelWorkAt=now+420000+Math.random()*300000;k.work=now+120000;float(k.px,k.py,'Je file !','#fff6b0',hgt(k)+.3);setTimeout(()=>{k.inVan=true;k.g.visible=false;hudSlow()},900);toast('Kélian doit filer : il est opérateur de tracking aux courses et il ne veut pas être en retard ! Il revient dans 2 minutes.',3600)}}
+ const m=byId('mae');if(m&&m.unlocked&&now>maeRevAt){maeRevAt=now+360000+Math.random()*240000;maeRevUntil=now+180000;float(m.px,m.py,'Mes révisions !','#fff6b0',hgt(m)+.3);toast('Maé a un examen bientôt : elle doit réviser pour devenir agricultrice ! (bonus si elle révise dans les 3 minutes)',3800)}}
 /* ----- saisons ----- */
 {const mo=new Date().getMonth();
  if(mo===11){const g=new THREE.Group();const cm=lam({color:'#2f7a3a'});[[1.3,1.2,.6],[1.0,1.0,1.3],[.7,.9,1.95]].forEach(([r,h,y])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,8),cm);c.position.y=y;c.castShadow=true;g.add(c)});bx(g,.25,.4,.25,'#6b4423',0,.2,0);const bm=['#ff4a4a','#ffd25a','#5fb0e0','#ffffff'].map(c=>new THREE.MeshBasicMaterial({color:c}));for(let i=0;i<18;i++){const a=i*2.4,y=.6+(i/18)*1.6,r=1.2-(i/18)*.85;const m=new THREE.Mesh(BOX,bm[i%4]);m.scale.setScalar(.13);m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);g.add(m)}const st=new THREE.Mesh(BOX,bm[1]);st.scale.setScalar(.25);st.position.y=2.5;st.rotation.z=.78;g.add(st);g.position.set(33.5,0,50.5);scene.add(g);OBJS.push({id:'sapin',n:'le sapin de Noël',r:[32.6,49.6,34.4,51.4]});
