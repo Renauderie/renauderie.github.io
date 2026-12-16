@@ -134,6 +134,7 @@ input{font:16px Nunito,sans-serif;padding:10px;border:3px solid var(--ink);borde
 .grow button{margin-top:6px;width:100%;padding:8px;font-size:13px;border:2px solid #20170f;border-radius:8px;background:#ffe066;color:#20170f}
 .grow button:disabled{background:#eee;opacity:.8}
 #gBody p.gh{font-weight:700;font-size:15px}#gBody p.gs{font-size:13px;opacity:.8;margin:4px 0}#gBody p.gn{font-size:14px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}.dgrid button{margin-top:0!important;font-size:12px!important;padding:7px 4px!important}
 .agrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .acard{border:2px dashed #aaa;border-radius:10px;padding:6px;font-size:12px;background:#f4f1e6}
 .acard.got{border:2px solid #20170f;background:#fff1b8}.acard b{display:block;font-size:13px}
@@ -1623,6 +1624,8 @@ const ACH=[
  {id:'ev5',n:'Pompier de service',d:'Régler 5 imprévus',k:'event',v:5,r:2},
  {id:'goal5',n:'Buteur',d:'Marquer 5 buts au stade',k:'goal',v:5,r:2},
  {id:'buy10',n:'Client fidèle',d:'Faire 10 achats au supermarché',k:'buy',v:10,r:2},
+ {id:'exp1',n:'Expert',d:'Réussir un défi en Expert',k:'expert',v:1,r:3},
+ {id:'exp5',n:'Grand Chelem',d:'Décrocher l’or en Expert 5 fois',k:'expertgold',v:5,r:5},
  {id:'recv',n:'Cadeau surprise',d:'Recevoir un cadeau d’un autre joueur',k:'recv',v:1,r:1}
 ];
 function checkAch(){for(const a of ACH){if(GM.ach.includes(a.id))continue;if((GM.st[a.k]||0)>=a.v){GM.ach.push(a.id);setTimeout(()=>{toast(`Nouvelle carte dans l’album : « ${a.n} » !`,2800);star(a.r)},1600)}}}
@@ -1682,37 +1685,53 @@ function endEvent(ok){const e=gev.e;if(e.end)e.end();const g=gev;gev=null;panelS
  else{toast('Trop tard… l’imprévu s’est réglé sans toi.',2600);const jp=byId('jp');if(jp&&jp.unlocked){jp.mood=Math.max(0,jp.mood-10);float(jp.px,jp.py,'Pfff…','#ff9a6a',1.6)}}}
 
 /* ----- défis (mini-jeux) ----- */
+const onFoot=()=>CH[active].kind!=='horse'&&!driving&&!riding&&!biking;
+const DIFF=[{n:'Facile',e:'🟢',t:1.5,r:1.35,q:.7,c:.65},{n:'Normal',e:'🟡',t:1,r:1,q:1,c:1},{n:'Difficile',e:'🟠',t:.78,r:.8,q:1.6,c:1.3},{n:'Expert',e:'🔴',t:.62,r:.62,q:2.4,c:1.6}];
 const MINIS=[
+ {id:'footing',n:'Footing dans le jardin',d:'Fais le tour du jardin à pied en passant dans les anneaux.',ok:onFoot,need:'Choisis un perso à pied.',route:[[20,50],[26,62],[18,75],[34,88.5],[46,86],[48.6,60],[38,48.5]],v:3.4},
+ {id:'bisous',n:'La tournée des bisous',d:'Va faire un bisou à chaque membre de la famille, le plus vite possible.',ok:()=>onFoot()&&CH.filter(o=>o.unlocked&&o!==CH[active]&&!o.inVan).length>=2,need:'Il faut être à pied, avec au moins 2 autres persos débloqués.',kind:'bisous',v:3.4},
+ {id:'collect',n:'La chasse aux étoiles',d:'Des étoiles sont tombées autour de toi : ramasse-les toutes !',ok:onFoot,need:'Choisis un perso à pied.',cnt:10,lim:55,kind:'collect'},
+ {id:'hens',n:'Attrape les poules !',d:'Les poules ont envahi la maison : attrape-les toutes.',ok:onFoot,need:'Choisis un humain ou un chien (pas à cheval, ni en voiture).',cnt:8,lim:60},
+ {id:'tools',n:'Les outils de JP',d:'JP a semé ses outils autour de l’atelier : retrouve-les.',ok:onFoot,need:'Choisis un humain ou un chien (pas à cheval, ni en voiture).',cnt:6,lim:45},
  {id:'ride',n:'Parcours à cheval',d:'Passe dans tous les anneaux au galop.',ok:()=>riding&&CH[active]===riding.h,need:'Monte à cheval pour lancer ce défi.',route:[[29,36],[34,26],[33,12],[25,6],[23,18],[30,21],[27,30]],v:10},
  {id:'bike',n:'Parcours à vélo',d:'Fais le tour du jardin à vélo, sans traîner.',ok:()=>biking&&biking.c===CH[active],need:'Prends un vélo pour lancer ce défi.',route:[[20,50],[17,66],[21,76],[30,89.5],[47,87],[40,77.5],[24,70],[38,48.5]],v:7.7},
+ {id:'slalom',n:'Slalom à vélo sur la place',d:'Slalome à vélo autour de la fontaine de la place du village.',lv:8,ok:()=>biking&&biking.c===CH[active]&&CH[active].py>150*T&&CH[active].py<180*T,need:'Va à vélo sur la place du village (niveau 8) pour lancer ce défi.',route:[[2,161],[10,170],[16,161.5],[22,170],[30,161],[33,174],[16,174],[2,174]],v:7.7},
  {id:'car',n:'Course en voiture',d:'Fonce jusqu’au bout du hameau en suivant la route.',ok:()=>!!driving,need:'Prends le volant d’une voiture pour lancer ce défi.',route:[[12,43.5],[-8,43.5],[-28,43.5],[-41,37],[-41,22],[-41,7]],v:7},
- {id:'manege',n:'Parcours au manège',d:'Au centre équestre : passe les trois obstacles (Sauter !) dans l’ordre.',ok:()=>riding&&CH[active]===riding.h&&riding.h.px<-12*T&&riding.h.py>100*T,need:'Va au manège du centre équestre à cheval (niveau 6) pour lancer ce défi.',route:[[-32,106],[-32,114],[-23,114],[-23,122],[-32,122],[-32,130],[-20,131]],v:9},
- {id:'hens',n:'Attrape les poules !',d:'Huit poules ont envahi la maison : attrape-les toutes.',ok:()=>CH[active].kind!=='horse'&&!driving&&!riding&&!biking,need:'Choisis un humain ou un chien (pas à cheval, ni en voiture).',cnt:8,lim:60},
- {id:'tools',n:'Les outils de JP',d:'JP a semé ses outils autour de l’atelier : retrouve-les.',ok:()=>CH[active].kind!=='horse'&&!driving&&!riding&&!biking,need:'Choisis un humain ou un chien (pas à cheval, ni en voiture).',cnt:6,lim:45}
+ {id:'manege',n:'Parcours au manège',d:'Au centre équestre : passe les trois obstacles (Sauter !) dans l’ordre.',lv:6,ok:()=>riding&&CH[active]===riding.h&&riding.h.px<-12*T&&riding.h.py>100*T,need:'Va au manège du centre équestre à cheval (niveau 6) pour lancer ce défi.',route:[[-32,106],[-32,114],[-23,114],[-23,122],[-32,122],[-32,130],[-20,131]],v:9},
+ {id:'rallye',n:'Rallye de Nieul-le-Virouil',d:'Traverse Nieul au volant d’un engin ou d’une voiture, jusqu’au terrain de hand.',lv:9,ok:()=>!!driving&&driving.r.py>205*T,need:'Va à Nieul-le-Virouil en voiture ou en engin (niveau 9) pour lancer ce défi.',route:[[100,215],[84,215],[68,215],[52,215],[36,215],[20,215],[11,224]],v:7}
 ];
+const dKey=(id,di)=>di===1?id:id+':'+di;
+const diffOpen=(id,di)=>di<=1||(di===2?(GM.medal[dKey(id,1)]||0)>=1:(GM.medal[dKey(id,2)]||0)>=3);
 const ringGeo=new THREE.TorusGeometry(1.15,.13,8,28),ringOn=new THREE.MeshBasicMaterial({color:'#ffd25a'}),ringOff=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.45}),beamMat=new THREE.MeshBasicMaterial({color:'#ffe680',transparent:true,opacity:.28,depthWrite:false});
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,14,12,1,true),beamMat);beam.visible=false;scene.add(beam);
-function startMini(id){const M=MINIS.find(m=>m.id===id);if(!M||mini)return;if(!M.ok()){toast(M.need,2600);return}$('ovG').classList.remove('show');const c=CH[active];
- mini={M,t:0,i:0,got:0,objs:[]};
- if(M.route){let L=0,px=c.px*S,pz=c.py*S;for(const[x,z]of M.route){L+=Math.hypot(x-px,z-pz);px=x;pz=z}mini.gold=Math.round(L/M.v*1.35+2);mini.silver=Math.round(mini.gold*1.35);mini.lim=Math.round(mini.gold*2.2);
-  M.route.forEach(([x,z],i)=>{const r=new THREE.Mesh(ringGeo,i===0?ringOn:ringOff);const nx=M.route[i+1]||M.route[i-1],a=Math.atan2(nx[0]-x,nx[1]-z);r.position.set(x,id==='car'?1.2:1.5,z);r.rotation.y=a;scene.add(r);mini.objs.push(r)})}
- else{mini.lim=M.lim;mini.gold=Math.round(M.lim*.45);mini.silver=Math.round(M.lim*.7);
-  if(id==='hens'){let p=[30.5*T,57.5*T];if(!canAt(p[0],p[1],c.kind))p=randIn([29,56,48,65],c.kind)||p;c.px=p[0];c.py=p[1];c.path=null;mini.hens=fauna.filter(f=>f.kind==='poule').slice(0,M.cnt);for(const f of mini.hens){f.area=[29,56,48,75];const q=randIn([31,56,48,75],'dog');if(q){f.px=q[0];f.py=q[1]}f.tx=0;f.wait=0;f.loose=true}}
-  if(id==='tools'){c.px=30.5*T;c.py=82.5*T;c.path=null;const cols=['#c0392b','#2f6db5','#777','#e8c860','#3a8a4a','#ff7a3d'];for(let i=0;i<M.cnt;i++){const p=randIn(i<2?[28,85,33,87]:[22,78,38,91],'human');if(!p)continue;const g=new THREE.Group();bx(g,.5,.08,.12,cols[i],0,.12,0);bx(g,.14,.18,.2,'#555',.22,.16,0);g.position.set(p[0]*S,0,p[1]*S);g.rotation.y=Math.random()*6;scene.add(g);mini.objs.push(g)}}}
- sfx('whoosh');toast(`Défi : ${M.n} !\n${M.d}`,2600);panelSig=''}
-function miniTarget(){const m=mini;if(!m)return null;if(m.M.route)return m.objs[m.i]?m.objs[m.i].position:null;if(m.hens){const f=m.hens.find(h=>h.loose);return f?{x:f.px*S,z:f.py*S}:null}const o=m.objs.find(o=>o.visible);return o?o.position:null}
+const starGeo=new THREE.OctahedronGeometry(.32),starMat=new THREE.MeshBasicMaterial({color:'#ffd25a'});
+function startMini(id,di=1){const M=MINIS.find(m=>m.id===id);if(!M||mini)return;if(M.lv&&gLevel()<M.lv){toast(`Ce défi s’ouvre au niveau ${M.lv}.`,2400);return}if(!M.ok()){toast(M.need,2600);return}if(!diffOpen(id,di)){toast(di===2?'Décroche une médaille en Normal pour débloquer le niveau Difficile.':'Décroche l’or en Difficile pour débloquer le niveau Expert.',3000);return}
+ $('ovG').classList.remove('show');const c=CH[active],D=DIFF[di];
+ mini={M,di,D,t:0,i:0,got:0,objs:[],rad:(M.id==='car'||M.id==='rallye'?2.4:1.7)*D.r};
+ let route=M.route;
+ if(M.kind==='bisous'){const oth=CH.filter(o=>o.unlocked&&o!==c&&!o.inVan);const n=Math.min(oth.length,[3,4,5,7][di]);let px=c.px,py=c.py;route=[];const left=oth.slice();for(let k=0;k<n;k++){left.sort((a,b)=>Math.hypot(a.px-px,a.py-py)-Math.hypot(b.px-px,b.py-py));const o=left.shift();route.push([o.px*S,o.py*S]);px=o.px;py=o.py}mini.cnt=n}
+ if(route){mini.route=route;let L=0,px=c.px*S,pz=c.py*S;for(const[x,z]of route){L+=Math.hypot(x-px,z-pz);px=x;pz=z}mini.gold=Math.round((L/M.v*1.35+2)*D.t);mini.silver=Math.round(mini.gold*1.35);mini.lim=Math.round(mini.gold*2.2);
+  route.forEach(([x,z],i)=>{const r=new THREE.Mesh(ringGeo,i===0?ringOn:ringOff);const nx=route[i+1]||route[i-1]||[x+1,z],a=Math.atan2(nx[0]-x,nx[1]-z);r.position.set(x,M.id==='car'||M.id==='rallye'?1.2:1.5,z);r.rotation.y=a;r.scale.setScalar(Math.max(.7,D.r));scene.add(r);mini.objs.push(r)})}
+ else{mini.cnt=Math.round(M.cnt*D.c);mini.lim=Math.round(M.lim*D.t);mini.gold=Math.round(mini.lim*.45);mini.silver=Math.round(mini.lim*.7);
+  if(id==='hens'){let p=[30.5*T,57.5*T];if(!canAt(p[0],p[1],c.kind))p=randIn([29,56,48,65],c.kind)||p;c.px=p[0];c.py=p[1];c.path=null;mini.hens=fauna.filter(f=>f.kind==='poule').slice(0,mini.cnt);mini.cnt=mini.hens.length;for(const f of mini.hens){f.area=[29,56,48,75];const q=randIn([31,56,48,75],'dog');if(q){f.px=q[0];f.py=q[1]}f.tx=0;f.wait=0;f.loose=true}}
+  if(id==='tools'){c.px=30.5*T;c.py=82.5*T;c.path=null;const cols=['#c0392b','#2f6db5','#777','#e8c860','#3a8a4a','#ff7a3d'];const zone=di>=2?[16,76,40,91]:[22,78,38,91];for(let i=0;i<mini.cnt;i++){const p=randIn(i<2?[28,85,33,87]:zone,'human');if(!p)continue;const g=new THREE.Group();bx(g,.5,.08,.12,cols[i%6],0,.12,0);bx(g,.14,.18,.2,'#555',.22,.16,0);g.position.set(p[0]*S,0,p[1]*S);g.rotation.y=Math.random()*6;scene.add(g);mini.objs.push(g)}}
+  if(M.kind==='collect'){const R=[6,8,10,12][di],cx=c.px/T,cy=c.py/T;for(let i=0;i<mini.cnt;i++){const p=randIn([cx-R,cy-R,cx+R,cy+R],c.kind==='dog'?'dog':'human');if(!p)continue;const s=new THREE.Mesh(starGeo,starMat);s.position.set(p[0]*S,.5,p[1]*S);scene.add(s);mini.objs.push(s)}mini.cnt=mini.objs.length}}
+ sfx('whoosh');toast(`Défi ${D.e} ${D.n} : ${M.n} !\n${M.d}`,2800);panelSig=''}
+function miniTarget(){const m=mini;if(!m)return null;if(m.route)return m.objs[m.i]?m.objs[m.i].position:null;if(m.hens){const f=m.hens.find(h=>h.loose);return f?{x:f.px*S,z:f.py*S}:null}const o=m.objs.find(o=>o.visible);return o?o.position:null}
 function miniUpdate(dt){const m=mini;if(!m)return;m.t+=dt;const c=driving?driving.r:CH[active];const x=c.px*S,z=c.py*S;
- if(m.M.route){const r=m.objs[m.i];r.rotation.z=0;if(Math.hypot(r.position.x-x,r.position.z-z)<(m.M.id==='car'?2.4:1.7)){sfx('coin');r.visible=false;m.i++;if(m.i>=m.objs.length)return endMini(true);m.objs[m.i].material=ringOn}}
- else if(m.hens){for(const f of m.hens){if(!f.loose)continue;const d=Math.hypot(f.px-c.px,f.py-c.py);if(d<15){f.loose=false;m.got++;sfx('cluck');f.area=COOPA;const p=randIn([37,80,49,88],'dog');if(p){f.px=p[0];f.py=p[1]}f.tx=0;float(c.px,c.py,m.got+'/'+m.M.cnt,'#ffd25a',hgt(c)+.3)}else if(d<64){const dx=f.px-c.px,dy=f.py-c.py;f.tx=f.px+dx/d*50+(Math.random()-.5)*30;f.ty=f.py+dy/d*50+(Math.random()-.5)*30;f.wait=0;f.flee=.6}}if(m.got>=m.M.cnt)return endMini(true)}
- else{for(const o of m.objs){if(!o.visible)continue;o.rotation.y+=dt*2;o.position.y=.1+Math.abs(Math.sin(m.t*3))*.15;if(Math.hypot(o.position.x-x,o.position.z-z)<1){o.visible=false;m.got++;sfx('coin');float(c.px,c.py,m.got+'/'+m.M.cnt,'#ffd25a',hgt(c)+.3)}}if(m.got>=m.M.cnt)return endMini(true)}
+ if(m.route){const r=m.objs[m.i];if(Math.hypot(r.position.x-x,r.position.z-z)<m.rad){sfx(m.M.kind==='bisous'?'pop':'coin');if(m.M.kind==='bisous')float(c.px,c.py,'Smack !','#ff8fb3',hgt(c)+.4);r.visible=false;m.i++;if(m.i>=m.objs.length)return endMini(true);m.objs[m.i].material=ringOn}}
+ else if(m.hens){const fr=64*(m.di>=2?1.4:1),sp=m.di>=3?.9:m.di>=2?.75:.6;for(const f of m.hens){if(!f.loose)continue;const d=Math.hypot(f.px-c.px,f.py-c.py);if(d<15){f.loose=false;m.got++;sfx('cluck');f.area=COOPA;const p=randIn([37,80,49,88],'dog');if(p){f.px=p[0];f.py=p[1]}f.tx=0;float(c.px,c.py,m.got+'/'+m.cnt,'#ffd25a',hgt(c)+.3)}else if(d<fr){const dx=f.px-c.px,dy=f.py-c.py;f.tx=f.px+dx/d*50+(Math.random()-.5)*30;f.ty=f.py+dy/d*50+(Math.random()-.5)*30;f.wait=0;f.flee=sp}}if(m.got>=m.cnt)return endMini(true)}
+ else{for(const o of m.objs){if(!o.visible)continue;o.rotation.y+=dt*2;o.position.y=(m.M.kind==='collect'?.45:.1)+Math.abs(Math.sin(m.t*3))*.15;if(Math.hypot(o.position.x-x,o.position.z-z)<1){o.visible=false;m.got++;sfx('coin');float(c.px,c.py,m.got+'/'+m.cnt,'#ffd25a',hgt(c)+.3)}}if(m.got>=m.cnt)return endMini(true)}
  const tg=miniTarget();if(tg){beam.visible=true;beam.position.set(tg.x,7,tg.z)}else beam.visible=false;
  if(m.t>m.lim)endMini(false)}
 function endMini(ok){const m=mini;mini=null;beam.visible=false;for(const o of m.objs)scene.remove(o);if(m.hens)for(const f of m.hens)if(f.loose){f.loose=false;f.area=COOPA;f.tx=0}
- const id=m.M.id,t=Math.round(m.t*10)/10;panelSig='';
- if(!ok){sfx('bad');toast(`Temps écoulé ! ${m.M.route?`Anneaux : ${m.i}/${m.objs.length}`:`${m.got}/${m.M.cnt}`}. Réessaie depuis le menu ★.`,3000);return}
- const md=t<=m.gold?3:t<=m.silver?2:1,nm=['','bronze','argent','or'][md];const pts=[0,10,20,35][md];bonus+=pts;
- const best=GM.best[id];const rec=!best||t<best;if(rec)GM.best[id]=t;GM.medal[id]=Math.max(GM.medal[id]||0,md);
- sfx('unlock');toast(`${m.M.n} réussi en ${t} s : médaille d’${nm} ! +${pts}${rec&&best?'\nNouveau record !':''}`,3400);setTimeout(()=>star(md),500);stat('mini');if(md===3)stat('gold');gEv('mini');save()}
+ const id=m.M.id,t=Math.round(m.t*10)/10,K=dKey(id,m.di);panelSig='';
+ if(!ok){sfx('bad');toast(`Temps écoulé ! ${m.route?`Anneaux : ${m.i}/${m.objs.length}`:`${m.got}/${m.cnt}`}. Réessaie depuis le menu ★ (onglet Défis).`,3000);return}
+ const md=t<=m.gold?3:t<=m.silver?2:1,nm=['','bronze','argent','or'][md];const pts=Math.round([0,10,20,35][md]*m.D.q);bonus+=pts;
+ const best=GM.best[K];const rec=!best||t<best;if(rec)GM.best[K]=t;const had=GM.medal[K]||0;GM.medal[K]=Math.max(had,md);
+ const st=md+(m.di===2?1:m.di===3?3:0);
+ let extra='';if(m.di===1&&md>=1&&had<1)extra='\nNiveau Difficile débloqué pour ce défi !';if(m.di===2&&md===3&&had<3)extra='\nNiveau Expert débloqué pour ce défi !';
+ sfx('unlock');toast(`${m.M.n} (${m.D.n}) réussi en ${t} s : médaille d’${nm} ! +${pts}${rec&&best?'\nNouveau record !':''}${extra}`,3800);setTimeout(()=>star(st),500);stat('mini');if(md===3)stat('gold');if(m.di===3)stat('expert');if(m.di===3&&md===3)stat('expertgold');gEv('mini');save()}
 
 /* ----- bus d'événements ----- */
 function gEv(e,d={}){try{
@@ -1784,7 +1803,10 @@ function renderG(){const b=$('gBody');b.textContent='';$('gStars').textContent=`
  if(gTab==='q'){b.append(el2('p','gh','Quêtes du jour (nouvelles chaque jour)'));for(const id of GM.q){const q=QUESTS.find(x=>x.id===id);const n=Math.min(q.n,GM.qp[id]||0),dn=GM.qd.includes(id);const r=el2('div','grow'+(dn?' done':''));r.append(el2('span','',`${dn?'✔ ':''}${q.t}`),el2('small','',`${n}/${q.n} · ${q.r} ★`));const bar=el2('div','bar');const i=el2('i');i.style.width=(n/q.n*100)+'%';bar.append(i);r.append(bar);b.append(r)}
   if(demand)b.append(el2('p','gn',`Demande en cours : ${demand.txt}.`));if(gev)b.append(el2('p','gn',`Imprévu : ${gev.e.n} ${gev.e.d}`));
   b.append(el2('p','gs','Les étoiles ★ se gagnent avec les quêtes, les demandes, les défis, les imprévus, l’album et les amitiés. Dépense-les dans l’onglet Améliorer.'))}
- if(gTab==='m'){b.append(el2('p','gh','Défis chronométrés : bats ton record !'));for(const M of MINIS){const r=el2('div','grow');const md=GM.medal[M.id]||0;r.append(el2('span','',`${['','🥉 ','🥈 ','🥇 '][md]}${M.n}`),el2('small','',GM.best[M.id]?`Record : ${GM.best[M.id]} s`:'Pas encore tenté'));r.append(el2('p','gs',M.d));const ok=M.ok();const bt=el2('button','',ok?'Lancer le défi':M.need);bt.disabled=!ok||!!mini;bt.onclick=()=>startMini(M.id);r.append(bt);b.append(r)}}
+ if(gTab==='m'){b.append(el2('p','gh','Défis chronométrés : choisis ta difficulté et bats ton record !'),el2('p','gs','🟢 Facile et 🟡 Normal sont ouverts. Une médaille en Normal débloque 🟠 Difficile, l’or en Difficile débloque 🔴 Expert. Plus c’est dur, plus ça rapporte.'));
+  for(const M of MINIS){const r=el2('div','grow');const lk=M.lv&&gLevel()<M.lv;let mx=0;for(let di=0;di<4;di++)mx=Math.max(mx,GM.medal[dKey(M.id,di)]||0);r.append(el2('span','',`${lk?'🔒 ':['','🥉 ','🥈 ','🥇 '][mx]}${M.n}`),el2('small','',lk?`Niveau ${M.lv}`:''));r.append(el2('p','gs',M.d));
+   if(!lk){const gr=el2('div','dgrid');for(let di=0;di<4;di++){const D=DIFF[di],K=dKey(M.id,di),md=GM.medal[K]||0,op=diffOpen(M.id,di);const bt=el2('button','',`${op?D.e:'🔒'} ${D.n}${md?' '+['','🥉','🥈','🥇'][md]:''}${GM.best[K]?` · ${GM.best[K]} s`:''}`);bt.disabled=!!mini||!op;bt.onclick=()=>startMini(M.id,di);gr.append(bt)}r.append(gr);if(!M.ok())r.append(el2('p','gs','👉 '+M.need))}
+   b.append(r)}}
  if(gTab==='f'){b.append(el2('p','gh','Amitiés : chaque interaction sympa ou cadeau rapproche deux persos.'));const rows=Object.entries(GM.fr).sort((x,y)=>y[1]-x[1]);if(!rows.length)b.append(el2('p','gs','Aucune amitié pour l’instant : fais des interactions entre les personnages !'));
   for(const[k,n]of rows.slice(0,24)){const[a,c2]=k.split('+').map(byId);if(!a||!c2)continue;const l=flvN(n),nx=FLV[l];const r=el2('div','grow');r.append(el2('span','',`${a.name} ♥ ${c2.name}`),el2('small','',`Niveau ${l}${nx?` · ${n}/${nx}`:' · max'}`));const bar=el2('div','bar');const i=el2('i');i.style.width=(nx?(n/nx*100):100)+'%';bar.append(i);r.append(bar);b.append(r)}
   b.append(el2('p','gs','Niveau 3 : « Moment complice ». Niveau 5 : « Photo souvenir ».'))}
