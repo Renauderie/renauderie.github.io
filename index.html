@@ -2401,9 +2401,18 @@ function endDrive(trip){if(!driving)return;const{r,f,v,type}=driving;const n=typ
  {const C=CARSTATE[type],ca=Math.cos(C.a),sa=Math.sin(C.a);let ok=false;for(const s of[1,-1])for(const u of[0,1,-1]){const x=(C.x+ca*s*(C.w/2+.7)+sa*u)*T,z=(C.z-sa*s*(C.w/2+.7)+ca*u)*T;if(!ok&&canAt(x,z,'human')){r.px=x;r.py=z;ok=true}}if(!ok){r.px=15.5*T;r.py=45.3*T}}
  if(trip){gEv('trip',{r,type});const p=n?30:type==='mercedes'&&r.id==='jp'?14:10;r.pts+=p;r.mood=Math.min(100,r.mood+20);r.lastJoy=Date.now();CH.forEach(h=>{if(h.inVan){h.inVan=false;h.g.visible=true;h.mood=Math.min(100,h.mood+25);h.lastJoy=Date.now();h.pts+=10}});if(n)bringBack();toast(n?`${r.name} est partie en balade avec les chevaux… et revient ravie ! +${p}`:`${r.name} a fait un tour avec ${CARNAME[type]}. +${p}`,3500);float(r.px,r.py,'+'+p,'#ffd25a',1.6)}
  else toast(`${r.name} gare ${CARNAME[type]}.`,1800);hudSlow();save();panelSig=''}
-function driveUpdate(dt,mx,my){const D=driving,m=Math.hypot(mx,my);if(m>.15){const want=Math.atan2(mx,my);let da=((want-D.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;D.a+=Math.max(-2.2*dt,Math.min(2.2*dt,da));D.sp=Math.min(1,m)*9}else D.sp*=Math.max(0,1-dt*3);
+function driveUpdate(dt,mx,my){const D=driving,m=Math.hypot(mx,my),a0=D.a;if(m>.15){const want=Math.atan2(mx,my);let da=((want-D.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;D.a+=Math.max(-2.2*dt,Math.min(2.2*dt,da));D.sp=Math.min(1,m)*9}else D.sp*=Math.max(0,1-dt*3);
  const nx=D.x+Math.sin(D.a)*D.sp*dt,nz=D.z+Math.cos(D.a)*D.sp*dt,fx=nx+Math.sin(D.a)*D.len,fz=nz+Math.cos(D.a)*D.len,bx2=nx-Math.sin(D.a)*D.len*.9,bz2=nz-Math.cos(D.a)*D.len*.9;const ok=(x,z)=>{const t=map[Math.floor(z)]&&map[Math.floor(z)][Math.floor(x)];const k=Math.floor(x)+','+Math.floor(z);if(t===undefined||SOLID.has(t)||t===FL||t===DOOR||t===GATE||t===TERR||trunk.has(k)||blocked.has(k))return false;if(t===BARR&&ZLOCK&&ZLOCK(Math.floor(x),Math.floor(z)))return false;return t!==PGATE||gateOpen};
- if(ok(nx,nz)&&ok(fx,fz)&&ok(bx2,bz2)){D.x=nx;D.z=nz}else D.sp=0;
+ const fits=(x,z,a)=>{const s=Math.sin(a),c=Math.cos(a),w=.55;return ok(x,z)&&ok(x+s*D.len,z+c*D.len)&&ok(x-s*D.len*.9,z-c*D.len*.9)};
+ if(!fits(D.x,D.z,D.a)&&fits(D.x,D.z,a0))D.a=a0;
+ const st=D.sp*dt,vx=Math.sin(D.a)*st,vz=Math.cos(D.a)*st;
+ if(fits(nx,nz,D.a)){D.x=nx;D.z=nz}
+ else if(st>.0001){/* glisse le long du mur : on garde la composante parallèle au mur et on s'aligne doucement */
+  const cand=[[D.x+vx,D.z,Math.abs(vx)],[D.x,D.z+vz,Math.abs(vz)]];let done=false;
+  const s0=Math.sin(D.a),c0=Math.cos(D.a),tg0=Math.abs(s0)>Math.abs(c0)?(c0>=0?0:Math.PI):(s0>=0?Math.PI/2:-Math.PI/2),dir=Math.sign(((tg0-D.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)||1;
+  for(const turn of[dir*.18,dir*.36,-dir*.18,-dir*.36]){if(done)break;const a2=D.a+turn,aN=D.a+Math.sign(turn)*Math.min(Math.abs(turn),3.4*dt),px=D.x+Math.sin(a2)*st*.9,pz=D.z+Math.cos(a2)*st*.9;if(fits(D.x+Math.sin(a2)*st,D.z+Math.cos(a2)*st,a2)&&fits(px,pz,aN)){D.x=px;D.z=pz;D.a=aN;done=true}}
+  if(!done){cand.sort((p,q)=>q[2]-p[2]);for(const[x,z,g]of cand){if(g<.0005*st)continue;if(fits(x,z,D.a)){D.x=x;D.z=z;done=g>.5*st;break}}}
+  if(!done){const s=Math.sin(D.a),c=Math.cos(D.a),tg=Math.abs(s)>Math.abs(c)?(c>=0?0:Math.PI):(s>=0?Math.PI/2:-Math.PI/2);let da=((tg-D.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;const a2=D.a+Math.sign(da)*Math.min(Math.abs(da),3.4*dt);if(fits(D.x,D.z,a2))D.a=a2;D.sp*=.85}else D.sp*=Math.max(.6,1-dt*1.5)}
  D.f.position.set(D.x,0,D.z);D.f.rotation.y=D.a;if(D.v){const hx=D.x-Math.sin(D.a)*2.6,hz=D.z-Math.cos(D.a)*2.6;let vx=hx-D.v.position.x,vz=hz-D.v.position.z;const vl=Math.hypot(vx,vz)||1;vx/=vl;vz/=vl;D.v.position.set(hx-vx*2.25,0,hz-vz*2.25);D.v.rotation.y=Math.atan2(vx,vz)}
  D.r.px=D.x*T;D.r.py=D.z*T;if(D.x<MINX+3||D.x>MW-3||D.z<2.5||D.z>MH-3)endDrive(true)}
 function escortStep(c,dt){const L=riding.h,gap=40,dl=Math.hypot(L.px-c.px,L.py-c.py);if(dl<gap){c.walk=0;c.face=Math.atan2(L.px-c.px,L.py-c.py);c.escJump=Math.max(0,(c.escJump||0)-dt*4);return}
