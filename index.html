@@ -208,7 +208,7 @@ if(!window.THREE){document.getElementById('toast').textContent='Le moteur 3D n�
 {
 /* ---------- carte ---------- */
 const MW=112,MINX=-72,MH=280,SPLIT=200,T=16,S=1/16;
-const SAND=20,PITCH=21,BARR=22,HAND=23,FOREST=24,COLZA=25;const G=0,PR=1,WALL=2,FL=3,FEN=4,HED=5,GRAV=6,ROAD=7,SOIL=8,WAT=9,DOOR=10,COOP=11,TERR=12,FURN=13,GATE=14,SHED=15,NBR=16,PGATE=17;
+const SAND=20,PITCH=21,BARR=22,HAND=23,FOREST=24,COLZA=25,MON=26;const G=0,PR=1,WALL=2,FL=3,FEN=4,HED=5,GRAV=6,ROAD=7,SOIL=8,WAT=9,DOOR=10,COOP=11,TERR=12,FURN=13,GATE=14,SHED=15,NBR=16,PGATE=17;
 const map=[];for(let y=0;y<MH;y++){const r=new Array(MW).fill(G);for(let x=MINX;x<0;x++)r[x]=G;map.push(r)}
 const set=(x0,y0,x1,y1,t)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(y>=0&&y<MH&&x>=MINX&&x<MW)map[y][x]=t};
 /* Plan d'après la vue satellite : la route, le pré au nord, la maison (n°5) et son grand jardin au sud */
@@ -294,6 +294,18 @@ const FORESTS=[[-71,93,-47,199],[-71,208,7,277],[102,104,110,138],[-71,12,-62,26
 for(const[x0,y0,x1,y1]of FORESTS)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(map[y]&&map[y][x]===G)map[y][x]=FOREST;
 set(-40,189,40,204,FIELD);set(44,189,100,204,COLZA);for(let y=189;y<=204;y++){const xc=Math.round(92+(Math.min(y,205)-43.5)*.092);set(xc-1,y,xc+1,y,ROAD)}
 set(-40,178,-12,187,COLZA);set(10,256,50,276,COLZA);
+/* ---- rivières : la Maine et la Seugne (Clion), le Tarnac (Nieul) ---- */
+const mY=x=>Math.round(197+2*Math.sin(x*.11)+Math.sin(x*.031+1)),sX=y=>Math.round(-55+2.5*Math.sin(y*.09)),tY=x=>Math.round(257+1.3*Math.sin(x*.15));
+for(let x=MINX;x<MW;x++){const c=mY(x);for(let y=c-1;y<=c+1;y++)if(map[y][x]!==ROAD)map[y][x]=WAT}
+for(let y=30;y<=200;y++){const c=sX(y);if(y>=mY(c)-1)break;for(let x=c-1;x<=c+1;x++)if(map[y][x]!==ROAD)map[y][x]=WAT}
+for(let x=MINX;x<MW;x++){const c=tY(x);for(let y=c;y<=c+1;y++)if(map[y][x]!==ROAD)map[y][x]=WAT}
+for(let x=0;x<=2;x++)for(let y=mY(x)-1;y<=mY(x)+1;y++)map[y][x]=GRAV;
+for(const bxx of[46,47,94,95])for(let y=tY(bxx);y<=tY(bxx)+1;y++)map[y][bxx]=GRAV;
+/* ---- monuments de Clion ---- */
+set(-55,117,-51,122,MON);set(-50,159,-49,160,MON);set(-11,177,-5,188,MON);set(31,171,33,173,MON);
+set(93,156,99,167,WALL);set(94,157,98,166,FL);set(95,156,96,156,DOOR);set(98,158,98,165,FURN);set(94,160,95,160,FURN);set(94,163,95,163,FURN);
+/* ---- monuments de Nieul ---- */
+set(98,221,103,238,MON);set(100,241,100,241,MON);set(14,260,18,264,MON);set(86,263,102,274,MON);set(93,260,95,262,GRAV);
 for(const[x0,z0,x1,z1]of NBRS){set(x0,z0,x1-1,z1-1,WALL);set(x0+1,z0+1,x1-2,z1-2,FL);const mx=Math.floor((x0+x1)/2)-1,mz=Math.floor((z0+z1)/2)-1;if(x0>=97)set(x0,mz,x0,mz+1,DOOR);else if(z1<=42)set(mx,z1-1,mx+1,z1-1,DOOR);else set(mx,z0,mx+1,z0,DOOR)}
 /* sellerie et poulailler visitables */
 set(15,57,17,59,WALL);set(16,58,16,58,FL);set(17,58,17,58,DOOR);set(43,81,44,82,TERR);set(43,83,44,83,DOOR);
@@ -309,7 +321,7 @@ const trees=[[47,47,0],[48,82,0],[25,88,0],[16,70,0],[15,76,0],[33,77,1],[22,74,
 for(const t of[[-28,40,0],[-10,30,0],[-48,20,0],[-62,22,0],[-35,64,0],[-52,66,0],[-30,88,0],[-56,86,0],[-18,26,0],[-4,10,0],[70,82,0],[77,88,0],[45,10,0],[54,12,0],[100,40,0],[-48,40,0],[-66,44,0],[60,80,0]])trees.push(t);
 const trunk=new Set(trees.map(t=>t[0]+','+t[1]));
 const FTREES=[];{let sd=777;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(const[x0,y0,x1,y1]of FORESTS)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(map[y][x]!==FOREST||r()>.24)continue;if(trunk.has((x-1)+','+y)||trunk.has(x+','+(y-1))||trunk.has((x-1)+','+(y-1)))continue;FTREES.push([x,y,r()<.4?1:0,r()]);trunk.add(x+','+y)}}
-const SOLID=new Set([WALL,FEN,HED,WAT,COOP,FURN,SHED,NBR]);
+const SOLID=new Set([WALL,FEN,HED,WAT,COOP,FURN,SHED,NBR,MON]);
 let horsesOut=0,riding=null,jumping=false,freeHorse=false;
 const FLAGS={doors:0,rats:0,phone:0,rangement:0,sonne:0,epaule:0,dos:0,poules:0,kefir:0,tele:0,salades:0,poils:0,cloture:0,poubelles:0,sale:0,bois:0,lunettes:0,bruit:0};let lastGr=[];
 const GTXT={poules:'« Les poules se sont encore échappées du poulailler ! »',kefir:'« Qui a fini mon kéfir sans m’en laisser ?! »',tele:'« La télé ne marche plus, et il y a le match ce soir ! »',salades:'« Les chèvres ont mangé mes salades ! »',poils:'« Il y a des poils de chien partout sur le canapé ! »',cloture:'« Les chevaux ont encore cassé la clôture du pré ! »',poubelles:'« Personne n’a sorti les poubelles ! »',sale:'« Ma Mercedes est toute sale ! »',bois:'« Il n’y a plus de bois pour la cheminée ! »',lunettes:'« Où sont mes lunettes ?! On ne trouve jamais rien ici ! »',bruit:'« Arrêtez de faire du bruit, j’essaie de faire la sieste ! »'};let grumbleAt=Date.now()+300000;
@@ -413,6 +425,7 @@ VOIS.push(
  {name:'un renard',wild:1,dog:1,scale:.8,area:[-70,100,-46,198],pal:{o:'#3a1a0a',b:'#d2691e',l:'#f2e6d8',e:'#111',n:'#111',c:'#d2691e',i:'#2a1a10'},dogo:{ears:'up'}},{name:'un renard',wild:1,dog:1,scale:.8,area:[-40,189,40,204],pal:{o:'#3a1a0a',b:'#d2691e',l:'#f2e6d8',e:'#111',n:'#111',c:'#d2691e',i:'#2a1a10'},dogo:{ears:'up'}},
  {name:'un lièvre',wild:1,dog:1,scale:.45,area:[-40,189,40,204],pal:{o:'#3a2a1a',b:'#9a8060',l:'#d8c8a8',e:'#111',n:'#333',c:'#9a8060',i:'#d8a8a0'},dogo:{ears:'up'}},{name:'un lapin',wild:1,dog:1,scale:.4,area:[-28,3,18,14],pal:{o:'#3a2a1a',b:'#8a7a6a',l:'#e8e0d8',e:'#111',n:'#333',c:'#8a7a6a',i:'#e8a8a0'},dogo:{ears:'up'}},{name:'un lapin',wild:1,dog:1,scale:.4,area:[56,3,90,40],pal:{o:'#3a2a1a',b:'#8a7a6a',l:'#e8e0d8',e:'#111',n:'#333',c:'#8a7a6a',i:'#e8a8a0'},dogo:{ears:'up'}},
  {name:'un faisan',wild:1,model:'bird',col:'#8a4a2a',scale:1.3,area:[44,189,100,204]},{name:'un faisan',wild:1,model:'bird',col:'#8a4a2a',scale:1.3,area:[63,46,90,74]},{name:'une perdrix',wild:1,model:'bird',col:'#9a8a6a',scale:1.1,area:[-24,48,0,90]},
+ {name:'Cadichon l’âne',vil:1,model:'goat',col:'#8a8580',scale:1.75,area:[-6,189,8,194]},
  {name:'Mme Rivière',vil:1,pass:1,area:[-1,160,35,175],pal:{o:'#2a1e1a',h:'#c8c8c8',s:'#f0c6a4',e:'#3a2a1e',m:'#c06a6a',t:'#3a6fb0',p:'#5a4a3a',k:'#2a2a2a'},v:'curly'},
  {name:'M. Petit',vil:1,pass:1,area:[-1,160,35,175],pal:{o:'#2a1e1a',h:'#4a3a2a',s:'#e8b892',e:'#3a2a1e',m:'#9a4a3f',t:'#8a3a2a',p:'#3a4a5a',k:'#2a2a2a'},v:'short'},
  {name:'Jeanne',vil:1,pass:1,area:[-1,160,35,175],pal:{o:'#2a1e1a',h:'#c89060',s:'#f0c6a4',e:'#3a2a1e',m:'#c06a6a',t:'#2e8b3a',p:'#2b2b33',k:'#2a2a2a'},v:'long'},
@@ -438,6 +451,7 @@ for(let ty=0;ty<MH;ty++)for(let tx=MINX;tx<MW;tx++){if(tx===MINX)b=ty<SPLIT?b1:b
  switch(t){
  case PR:case GATE:case FEN:speck(x,y,'#93c35a',['#86b44f','#a3d068','#79a845'],16);break;
  case HED:speck(x,y,'#2f6b35',['#24532b','#3d8443'],20);break;
+ case MON:speck(x,y,'#cfc2a4',['#c2b494','#dacfb4','#b8aa8a'],20);break;
  case FOREST:speck(x,y,'#4d8a3a',['#437d33','#55963f','#3d722e','#6b5a32'],18);break;
  case COLZA:b.fillStyle=(ty%2)?'#e8cf3a':'#d9bd2a';b.fillRect(x,y,T,T);b.fillStyle='#f6e25a';for(let i=0;i<5;i++)b.fillRect(x+Math.floor(srnd()*14),y+Math.floor(srnd()*14),2,2);b.fillStyle='#8fae4a';if(!(ty%2))for(let i=0;i<T;i+=4)b.fillRect(x+i,y+6,1,5);break;
  case HAND:b.fillStyle='#c8643b';b.fillRect(x,y,T,T);break;
@@ -1378,6 +1392,30 @@ const ACTS=[
  {l:'Envoyer un cœur',cd:4,a:ALL,t:O('joueur'),p:[2,0],m:[6],an:'hop',gx:'mp',mp:'coeur',s:'{a} envoie un cœur !'},
  {l:'Proposer de jouer ensemble',cd:8,a:ALL,t:O('joueur'),p:[4,0],m:[10],an:'arms',gx:'mp',mp:'jouer',s:'{a} propose de jouer ensemble !'},
  {l:'Faire la fête',cd:6,a:ALL,t:O('joueur'),p:[3,0],m:[10],an:'spin',gx:'mp',mp:'fete',s:'{a} fait la fête avec un autre joueur !'},
+ {l:'Lire le panneau',a:ak('human'),t:T=>!!INFO[T.obj],p:[3,0],m:[4],an:'head',gx:'info',cd:30,s:'{a} lit le panneau : {t}.'},
+ {l:'Pêcher',a:ak('human'),t:O('maine','seugne','tarnac'),p:[0,0],m:[8],an:'throw',gx:'fish',cd:20,s:'{a} lance sa ligne dans {t}…'},
+ {l:'Faire des ricochets',a:ak('human'),t:O('maine','seugne','tarnac','pont'),p:[4,0],m:[8],an:'throw',s:'{a} fait des ricochets. Trois rebonds !'},
+ {l:'Se tremper les pieds',a:ak('human'),t:O('maine','seugne','tarnac'),p:[3,0],m:[10],an:'sit',s:'{a} se trempe les pieds dans {t}. Elle est fraîche !'},
+ {l:'Plonger dans la rivière',a:ak('dog'),t:O('maine','seugne','tarnac'),p:[5,0],m:[14],an:'bighop',s:'{a} plonge dans {t} ! Splash !'},
+ {l:'Boire à la rivière',a:ak('horse'),t:O('maine','seugne','tarnac'),p:[3,0],m:[8],an:'head',s:'{a} boit dans {t}.'},
+ {l:'Laver le linge',a:ak('human'),t:O('lavoir_c','lavoir_n'),p:[5,0],m:[2],an:'arms',s:'{a} lave le linge au lavoir, comme autrefois.'},
+ {l:'Papoter au lavoir',a:ak('human'),t:O('lavoir_c','lavoir_n'),p:[3,0],m:[6],an:'nudge',s:'{a} papote au lavoir.'},
+ {l:'Faire moudre du blé',a:ak('human'),t:O('moulin_s','moulin_t'),p:[6,0],m:[6],an:'arms',s:'{a} apporte un sac de blé au moulin. La roue tourne !'},
+ {l:'Boire à la source',a:ak('human'),t:O('source'),p:[4,0],m:[12],an:'head',s:'{a} boit l’eau fraîche de la source Saint-Fort.'},
+ {l:'Faire un vœu',a:ak('human'),t:O('source'),p:[5,0],m:[8],an:'throw',s:'{a} jette une pièce dans la source Saint-Fort et fait un vœu.'},
+ {l:'Se recueillir',a:ak('human'),t:O('chapelle','eglise_ss','croix'),p:[4,0],m:[8],an:'head',s:'{a} se recueille devant {t}.'},
+ {l:'Admirer le clocher',a:ak('human'),t:O('eglise_ss'),p:[5,0],m:[6],an:'head',s:'{a} admire le clocher octogonal en forme de pomme de pin !'},
+ {l:'Admirer le tabernacle',a:ak('human'),t:O('tabernacle'),p:[5,0],m:[6],an:'head',s:'{a} admire le tabernacle du XVIIIe siècle.'},
+ {l:'Allumer le four à pain',a:ak('human'),t:O('four'),p:[5,0],m:[8],an:'cook',s:'{a} allume le four à pain. Ça sent bon le feu de bois !'},
+ {l:'Cuire une fournée',a:aid('jp','mae'),t:O('four'),p:[10,0],m:[10],an:'cook',s:'{a} cuit une fournée de pains de campagne pour toute la famille !'},
+ {l:'Essayer une vieille faux',a:ak('human'),t:O('outils'),p:[3,0],m:[6],an:'arms',s:'{a} soupèse une vieille faux du musée. Lourd !'},
+ {l:'Randonner sur le GR 360',a:ak('human'),t:O('gr1','gr2','gr3','gr4'),p:[6,0],m:[10],an:'run',s:'{a} suit le balisage rouge et blanc du GR 360.'},
+ {l:'Trotter sur le GR 360',a:ak('dog'),t:O('gr1','gr2','gr3','gr4'),p:[5,0],m:[12],an:'run',s:'{a} trotte sur le GR 360, la truffe au vent !'},
+ {l:'Jouer au chevalier',a:aid('eva','heliana','lily','kelian','will'),t:O('chateau'),p:[5,0],m:[12],an:'spin',s:'{a} joue au chevalier devant le château !'},
+ {l:'Déposer des rameaux',a:ak('human'),t:O('croix'),p:[4,0],m:[6],an:'arms',s:'{a} dépose des rameaux au pied de la croix hosannière.'},
+ {l:'Admirer la vue',a:ak('human'),t:O('pont'),p:[4,0],m:[8],an:'head',s:'{a} admire la rivière depuis le pont des ânes.'},
+ {l:'Caresser Cadichon',a:ak('human'),t:NP('Cadichon l’âne'),p:[4,0],m:[10],an:'arms',s:'{a} caresse Cadichon, l’âne du pont. Hi-han !'},
+ {l:'Renifler Cadichon',a:ak('dog'),t:NP('Cadichon l’âne'),p:[3,0],m:[8],an:'head',s:'{a} renifle Cadichon. L’âne ne bronche pas.'},
  {l:'Observer',a:ak('human'),t:WILD,p:[4,0],m:[8],an:'head',gx:'wild',s:'{a} observe {t} sans faire de bruit.'},
  {l:'Prendre en photo',a:ak('human'),t:WILD,p:[5,0],m:[10],an:'arms',gx:'wild',s:'{a} prend {t} en photo. Superbe !'},
  {l:'Courser',a:ak('dog'),t:WILD,p:[-2,0],m:[14],an:'run',gx:'scare',s:'{a} course {t}… qui file à toute vitesse !'},
@@ -1840,6 +1878,8 @@ function gEv(e,d={}){try{
   if(a.gx==='rookypolo'){const pk=byId('pooky');if(pk&&pk.unlocked){float(pk.px,pk.py,'Grrr ! Laisse Polo !','#ff9a6a',hgt(pk)+.3);pk.mood=Math.min(100,pk.mood+4)}}
   if(a.gx==='mp'&&d.T.ref&&d.T.ref.rp&&mpCh){try{mpCh.send({type:'broadcast',event:'e',payload:{u:uid,to:d.T.ref.rp.u,n:pname||'?',k:a.mp}})}catch(e){}d.T.ref.rp.heart=2;stat('mp');setTimeout(()=>gEv('mpsend'),0)}
   if(a.gx==='wild'){stat('wild')}
+  if(a.gx==='info'){const tx=INFO[d.T.obj];if(tx){setTimeout(()=>toast(tx,7500),1900);if(!GM.st['v_'+d.T.obj]){stat('v_'+d.T.obj);stat('patri');gEv('patri',{})}}}
+  if(a.gx==='fish'){const c=d.c;setTimeout(()=>{if(Math.random()<.6){const F=[['un gardon',5],['une perche',6],['une ablette',4],['une truite',9],['une carpe',8],['un brochet',12]][Math.floor(Math.random()*6)];c.pts+=F[1];float(c.px,c.py,'🐟 '+F[0]+' ! +'+F[1],'#bfe6ff',2);try{sfx('splash')}catch(e){}stat('fish');gEv('fish',{c});toast(c.name+' attrape '+F[0]+' !',2200)}else float(c.px,c.py,'Ça ne mord pas…','#fffbea',2)},1600)}
   if(a.gx==='champcook')reserve.champignon=Math.max(0,(reserve.champignon||0)-3);if(a.gx==='champome')reserve.champignon=Math.max(0,(reserve.champignon||0)-2);
   if(a.gx==='scare'&&d.T.vn){const f=d.T.vn,dx=f.px-d.c.px,dy=f.py-d.c.py,dd=Math.hypot(dx,dy)||1;f.tx=f.px+dx/dd*140;f.ty=f.py+dy/dd*140;f.wait=0;f.flee=1}
   if(a.gx==='usecarrot')reserve.carotte=Math.max(0,(reserve.carotte||0)-1);
@@ -1866,7 +1906,7 @@ function gTick(s){const now=Date.now();rollQuests();xpUpdate();visitTick();zoneT
  if(has('poul')&&now>eggAt){eggAt=now+120000;reserve.oeuf=(reserve.oeuf||0)+1;float(44*T,81*T,'+1 œuf','#fff6b0',1.4);hudSlow()}
  if(has('guirl'))CH.forEach(o=>{if(o.unlocked&&o.px>29*T&&o.px<36*T&&o.py>66*T&&o.py<75*T)o.mood=Math.min(100,o.mood+.4*s)});
  if(swingSeat){const near=CH.some(o=>o.unlocked&&Math.hypot(o.px-19*T,o.py-70*T)<26);swingSeat.userData.a=(swingSeat.userData.a||0)+s}}
-function gFrame(dt){miniUpdate(dt);ballUpdate(dt);vanimFrame(dt);mpFrame(dt,performance.now()/1000);mushTick();trafficFrame(dt);birdsFrame(dt,performance.now()/1000);chimneyFrame(dt);wildFrame();if(swingSeat){const near=CH.some(o=>o.unlocked&&o.anim&&Math.hypot(o.px-19*T,o.py-70*T)<30);swingSeat.rotation.z+=((near?Math.sin(performance.now()/450)*.5:Math.sin(performance.now()/1400)*.05)-swingSeat.rotation.z)*Math.min(1,dt*4)}}
+function gFrame(dt){miniUpdate(dt);ballUpdate(dt);vanimFrame(dt);mpFrame(dt,performance.now()/1000);mushTick();lmFrame(dt,performance.now()/1000);trafficFrame(dt);birdsFrame(dt,performance.now()/1000);chimneyFrame(dt);wildFrame();if(swingSeat){const near=CH.some(o=>o.unlocked&&o.anim&&Math.hypot(o.px-19*T,o.py-70*T)<30);swingSeat.rotation.z+=((near?Math.sin(performance.now()/450)*.5:Math.sin(performance.now()/1400)*.05)-swingSeat.rotation.z)*Math.min(1,dt*4)}}
 const gDecay=o=>(has('niche')&&o.kind==='dog'?.6:1)*(has('abri')&&o.kind==='horse'?.6:1);
 
 /* ----- bandeau + bulles ----- */
@@ -1995,7 +2035,7 @@ const ZONES=[
  {id:'cafe',n:'Le café de la place',lv:7,r:[52,143,64,154],door:[57.5,143.4]},
  {id:'mode',n:'La boutique de mode',lv:7,r:[66,143,79,155],door:[71.5,143.4]},
  {id:'mairie',n:'La mairie',lv:8,r:[0,145,15,156],door:[7,155.6]},
- {id:'eglise',n:'L’église',lv:8,r:[22,145,35,159],door:[28,158.6]},
+ {id:'eglise',n:'L’église Saint-André',lv:8,r:[22,145,35,159],door:[28,158.6]},
  {id:'villa',n:'La villa de Bernard',lv:6,pool:1,r:[-42,144,-7,177],door:[-25,143.4]}];
 let poolUntil=0;
 const zoneOpen=z=>gLevel()>=z.lv&&(!z.pool||Date.now()<poolUntil);
@@ -2068,6 +2108,95 @@ OBJS.push({id:'foin_club',n:'le foin',r:[-15,102,-14,104]},{id:'selles',n:'les s
  {id:'billard',n:'le billard',r:[-32.2,151.2,-29.8,152.8]},{id:'trophees',n:'les trophées de Bernard',r:[-27,148,-25,149.2]},{id:'canape_b',n:'le canapé de Bernard',r:[-37,148,-35,150.2]},{id:'etabli_b',n:'l’établi du garage',r:[-12,149,-11,151]});
 
 /* ----- saisons ----- */
+/* ===== patrimoine de Clion-sur-Seugne et de Nieul-le-Virouil ===== */
+var INFO={
+ panneau_c:'Clion-sur-Seugne : au cœur de la Haute-Saintonge, à dix minutes au nord de Jonzac. Plus de 800 habitants, labellisée « Villages de pierres et d’eau ». Autrefois réputée pour ses carrières de pierre de taille, ses vignes et ses céréales.',
+ maine:'La Maine : avec la Seugne, elle encercle aux deux tiers les 1 600 hectares de Clion. Des rivières poissonneuses, le paradis des pêcheurs !',
+ seugne:'La Seugne : avec la Maine, elle encercle aux deux tiers le territoire de Clion. Une rivière poissonneuse très appréciée des pêcheurs.',
+ tabernacle:'Église romane Saint-André (XIIe–XIVe siècles). Elle abrite un remarquable tabernacle du XVIIIe siècle.',
+ chapelle:'Chapelle templière de Saint-Paul, datant du XIIe siècle.',
+ pont:'Le pittoresque pont des ânes, qui enjambe la rivière.',
+ lavoir_c:'Le lavoir de Clion, au bord de l’eau.',
+ moulin_s:'Un des anciens moulins de Clion, au bord de la Seugne.',
+ four:'Le four à pain du village.',
+ source:'La source Saint-Fort.',
+ outils:'Le musée artisanal et rural, installé dans l’ancien presbytère : plus de 2 000 outils anciens pour découvrir la vie rurale d’autrefois.',
+ gr1:'Le GR 360 : un chemin de grande randonnée parmi les nombreux sentiers pédestres et cyclables de la campagne clionnaise.',
+ panneau_n:'Nieul-le-Virouil : à mi-chemin entre Jonzac et Mirambeau, près de l’estuaire de la Gironde. Une commune vallonnée de vignes, de champs et de bois, au Moyen Âge terre de passage vers Saint-Jacques-de-Compostelle.',
+ tarnac:'Le Tarnac traverse Nieul-le-Virouil, entre vignobles, terres agricoles et bois.',
+ eglise_ss:'Église romane Saint-Séverin (XIIe siècle), classée Monument Historique. Son rare clocher octogonal en pierre taillée a la forme d’une pomme de pin.',
+ croix:'La croix hosannière du XVe siècle.',
+ lavoir_n:'Le lavoir de Nieul, au bord du Tarnac.',
+ moulin_t:'Un ancien moulin sur le Tarnac.',
+ chateau:'Le château de Nieul, témoin de la riche histoire de cette étape saintongeaise.'};
+INFO.gr2=INFO.gr3=INFO.gr4=INFO.gr1;
+OBJS.push(
+ {id:'tabernacle',n:'le tabernacle',r:[27,147,30,148]},{id:'outils',n:'les outils anciens',r:[94,158,99,166]},
+ {id:'chapelle',n:'la chapelle templière',r:[-11,177,-4,189]},{id:'four',n:'le four à pain',r:[31,171,34,174]},
+ {id:'moulin_s',n:'le moulin de la Seugne',r:[-55,117,-50,123]},{id:'source',n:'la source Saint-Fort',r:[-50,159,-48,161]},
+ {id:'lavoir_c',n:'le lavoir de Clion',r:[-16,193,-11,195]},{id:'pont',n:'le pont des ânes',r:[0,196,3,201]},
+ {id:'panneau_c',n:'le panneau de Clion',c:[35.5,174.5,.4]},{id:'panneau_n',n:'le panneau de Nieul',c:[104.5,211.5,.4]},
+ {id:'gr1',n:'le balisage du GR 360',c:[-46,95,.4]},{id:'gr2',n:'le balisage du GR 360',c:[-48.5,150,.4]},{id:'gr3',n:'le balisage du GR 360',c:[-4,192,.4]},{id:'gr4',n:'le balisage du GR 360',c:[9.5,232,.4]},
+ {id:'eglise_ss',n:'l’église Saint-Séverin',r:[98,221,104,239]},{id:'croix',n:'la croix hosannière',r:[100,241,101,242]},
+ {id:'lavoir_n',n:'le lavoir de Nieul',r:[36,253,42,255.5]},{id:'moulin_t',n:'le moulin du Tarnac',r:[14,260,19,265]},{id:'chateau',n:'le château de Nieul',r:[86,263,103,275]},
+ {id:'maine',n:'la Maine',r:[MINX,193,MW,202]},{id:'seugne',n:'la Seugne',r:[-59,30,-50,196]},{id:'tarnac',n:'le Tarnac',r:[MINX,255,MW,260]});
+const LMANIM=[];
+{const S3=(w,h,d,c,x,y,z,rx,ry,rz)=>bxs(w,h,d,c,x,y,z,rx,ry,rz);
+ const cyl=(rt,rb,hh,seg,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,hh,seg),lam({color:c}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m};
+ const cone=(r,hh,seg,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,hh,seg),lam({color:c}));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m};
+ /* toit à deux pans : faîtage le long de x (ax=1) ou de z */
+ const gab=(x0,z0,x1,z1,yb,hh,c,ax)=>{if(ax){const d=(z1-z0)/2,L=Math.hypot(d,hh),a=Math.atan2(hh,d);S3(x1-x0+.4,.14,L+.25,c,(x0+x1)/2,yb+hh/2,z0+d/2,-a,0,0);S3(x1-x0+.4,.14,L+.25,c,(x0+x1)/2,yb+hh/2,z1-d/2,a,0,0)}
+  else{const d=(x1-x0)/2,L=Math.hypot(d,hh),a=Math.atan2(hh,d);S3(L+.25,.14,z1-z0+.4,c,x0+d/2,yb+hh/2,(z0+z1)/2,0,0,a);S3(L+.25,.14,z1-z0+.4,c,x1-d/2,yb+hh/2,(z0+z1)/2,0,0,-a)}};
+ const panel=(x,z,txt)=>{S3(.12,1.1,.12,'#6b4423',x,.55,z);S3(.9,.55,.08,'#f2e6c8',x,1.2,z);S3(.96,.06,.1,'#6b4423',x,1.5,z)};
+ const wheel=(x,y,z,axX)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);const r=1.25;for(let i=0;i<10;i++){const a=i/10*Math.PI*2,p=new THREE.Mesh(BOX,lam({color:'#6b4423'}));if(axX){p.scale.set(.5,.12,.5);p.position.set(0,Math.cos(a)*r,Math.sin(a)*r);p.rotation.x=-a}else{p.scale.set(.5,.12,.5);p.position.set(Math.sin(a)*r,Math.cos(a)*r,0);p.rotation.z=-a}g.add(p)}
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(r*.85,.07,6,20),lam({color:'#5a3a1e'}));if(axX)rim.rotation.y=Math.PI/2;g.add(rim);const ax=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.9,8),lam({color:'#333'}));if(axX)ax.rotation.z=Math.PI/2;else ax.rotation.x=Math.PI/2;g.add(ax);LMANIM.push(dt=>{if(axX)g.rotation.x-=dt*.9;else g.rotation.z+=dt*.9})};
+ const STONE='#ddd0b2',TUILE='#b5563a';
+ /* ponts : parapets en pierre le long des routes au-dessus de l’eau */
+ for(let ty=1;ty<MH-1;ty++)for(let tx=MINX+1;tx<MW-1;tx++){const t=map[ty][tx];if(t!==ROAD&&t!==GRAV)continue;const w=(x,y)=>map[y][x]===WAT;if(!(w(tx,ty-1)||w(tx,ty+1)||w(tx-1,ty)||w(tx+1,ty)))continue;
+  const ROADH=t===ROAD;if(map[ty][tx-1]===WAT&&(w(tx-1,ty-1)||w(tx-1,ty+1)||true)&&map[ty][tx-1]!==t)S3(.22,.55,1.02,'#bfb294',tx+.11,.28,ty+.5);if(map[ty][tx+1]===WAT)S3(.22,.55,1.02,'#bfb294',tx+.89,.28,ty+.5)}
+ /* pont des ânes : arche en pierre */
+ {const z0=mY(1)-1.5,z1=mY(1)+2.5;for(let i=0;i<8;i++){const z=z0+(i+.5)*(z1-z0)/8,y=.35+.45*Math.sin(Math.PI*(i+.5)/8);for(const x of[.1,2.9])S3(.25,y*2,(z1-z0)/8+.02,'#c9b994',x,y,z)}
+  for(let i=0;i<8;i++){const z=z0+(i+.5)*(z1-z0)/8,y=.04+.25*Math.sin(Math.PI*(i+.5)/8);S3(2.8,.12,(z1-z0)/8+.02,'#cdbf9c',1.5,y,z)}sign3d('PONT DES ÂNES',1.5,1.6,z0-.6,2.6,'#6b5a3a')}
+ /* lavoir de Clion (au bord de la Maine) */
+ {const zc=mY(-13);for(const[x,z]of[[-15.8,zc-3],[-11.2,zc-3],[-15.8,zc-.2],[-11.2,zc-.2]])S3(.3,1.7,.3,'#cfc2a4',x,.85,z);S3(5,.15,1.8,'#cfc2a4',-13.5,.08,zc-2);gab(-16.2,zc-3.4,-10.8,zc+.2,1.7,1,TUILE,1);S3(5,.3,.25,'#bfb294',-13.5,.15,zc-.9)}
+ /* moulin de la Seugne + roue à aubes */
+ S3(5,3,6,STONE,-52.5,1.5,120);gab(-55.2,117,-49.8,123,3,1.6,TUILE,0);S3(.9,1.4,.08,'#5a3a1e',-52.5,.7,116.96);for(const z of[118.5,121.5])S3(.08,.7,.7,'#3a4a5a',-55.02,2,z);wheel(-55.6,1.15,120,true);sign3d('MOULIN',-52.5,3.2,116.7,2,'#6b5a3a');
+ /* source Saint-Fort */
+ S3(2,.5,1.7,'#bdb5a0',-49,.25,160);S3(1.6,.06,1.3,'#5ab6e8',-49,.5,160);S3(1.2,1.4,.35,'#cfc2a4',-49,.7,159.1);S3(.12,.5,.08,'#8a7f68',-49,1.6,159.1);S3(.4,.1,.08,'#8a7f68',-49,1.7,159.1);S3(.12,.12,.5,'#9aa0a6',-49,.95,159.4);panel(-47.4,159.6);
+ /* chapelle templière Saint-Paul */
+ S3(6,2.8,10,'#e4d8ba',-8,1.4,182.5);gab(-11.2,177.4,-4.8,187.6,2.8,1.9,TUILE,0);cyl(2.1,2.1,2.4,12,'#e4d8ba',-8,1.2,187.6);cone(2.35,1,12,TUILE,-8,2.9,187.6);
+ S3(1.2,1.8,.1,'#4a3020',-8,.9,177.45);S3(.18,.9,.1,'#c0392b',-8,3.6,177.4);S3(.7,.18,.1,'#c0392b',-8,3.75,177.4);for(const z of[179.5,182.5,185.5])for(const x of[-11.04,-4.96])S3(.06,.8,.3,'#3a4a5a',x,1.8,z);sign3d('CHAPELLE SAINT-PAUL',-8,2.6,176.9,3.6,'#7a3a2a');panel(-12.4,176.6);
+ /* four à pain */
+ {S3(3,.35,3,'#bdb5a0',32.5,.18,172.5);const d=new THREE.Mesh(new THREE.SphereGeometry(1.35,12,8,0,Math.PI*2,0,Math.PI/2),lam({color:'#c9a878'}));d.position.set(32.5,.35,172.6);d.castShadow=true;scene.add(d);S3(.8,.7,.2,'#2a1a10',32.5,.7,171.2);S3(.4,1.2,.4,'#a0896a',32.5,1.6,173.6);S3(.5,.25,.18,'#ff8a3d',32.5,.5,171.15)}
+ panel(35.5,174.5);sign3d('CLION-SUR-SEUGNE · VILLAGE DE PIERRES ET D’EAU',17,3.4,158.6,9,'#2a5a8a');
+ /* musée rural (ancien presbytère) */
+ fadeGroup([[92.9,1.3,155.9,100.1,1.42,168.1,'#7a4a2a']],[93,156,99,167]);sign3d('MUSÉE RURAL',95.9,2.2,155.4,3.6,'#6b4a2a');
+ for(let z=158.3;z<165.8;z+=.6){S3(.06,.9,.06,'#8a5a3a',98.6,.9+((z*10)%3)*.08,z);S3(.25,.05,.06,'#9aa0a6',98.55,1.4,z)}S3(.9,.95,7.8,'#7a5a3a',98.5,.5,162);
+ for(const z of[160.5,163.5]){S3(1.8,.6,.8,'#a0784a',95,.3,z);S3(.6,.15,.3,'#6b6b6b',94.6,.68,z);S3(.15,.2,.5,'#8a5a3a',95.5,.7,z)}
+ /* balisage GR 360 */
+ for(const[x,z]of[[-46,95],[-48.5,150],[-4,192],[9.5,232]]){S3(.14,1.3,.14,'#6b4423',x,.65,z);S3(.42,.09,.16,'#fff',x,1.16,z);S3(.42,.09,.16,'#e02020',x,1.06,z);S3(.5,.3,.05,'#f2e6c8',x,1.4,z-.1)}
+ /* —— Nieul —— église Saint-Séverin : clocher octogonal en pomme de pin */
+ S3(5.6,3,12,'#ddcfac',101,1.5,231);gab(98.1,225,103.9,237,3,1.8,TUILE,0);cyl(2.4,2.4,3,12,'#ddcfac',101,1.5,237.5);cone(2.6,1.1,12,TUILE,101,3.5,237.5);
+ cyl(1.9,1.9,5.6,8,'#d4c49c',101,2.8,223.2);cyl(2.05,2.05,.25,8,'#c4b48c',101,5.6,223.2);for(let i=0;i<6;i++){const c=cone(1.85-i*.28,1.15,8,i%2?'#c8b78e':'#bcab82',101,6.25+i*.62,223.2);c.rotation.y=i*.39}cone(.12,.6,6,'#8a7f68',101,10.1,223.2);
+ S3(1.3,1.9,.1,'#4a3020',101,.95,220.95);for(const z of[227,230,233])for(const x of[98.15,103.85])S3(.06,1,.4,'#3a4a5a',x,1.9,z);sign3d('ÉGLISE SAINT-SÉVERIN',101,2.4,220.4,3.8,'#6b5a3a');
+ /* croix hosannière */
+ S3(1.6,.25,1.6,'#c4b48c',100.5,.12,241.5);S3(1.1,.25,1.1,'#cfc2a4',100.5,.37,241.5);cyl(.2,.24,2.6,8,'#d4c49c',100.5,1.8,241.5);S3(.18,.9,.18,'#bfb294',100.5,3.5,241.5);S3(.8,.18,.18,'#bfb294',100.5,3.6,241.5);
+ /* lavoir de Nieul (sur le Tarnac) */
+ {const zc=tY(39);for(const[x,z]of[[36.2,zc-3],[41.8,zc-3],[36.2,zc-.2],[41.8,zc-.2]])S3(.3,1.7,.3,'#cfc2a4',x,.85,z);S3(6,.15,1.8,'#cfc2a4',39,.08,zc-2);gab(35.8,zc-3.4,42.2,zc+.2,1.7,1,TUILE,1);S3(6,.3,.25,'#bfb294',39,.15,zc-.9)}
+ /* moulin du Tarnac */
+ S3(5,3,5,STONE,16.5,1.5,262.5);gab(13.8,260,19.2,265,3,1.5,TUILE,1);S3(.9,1.4,.08,'#5a3a1e',16.5,.7,265.04);wheel(16.5,1.15,259.5,false);
+ /* château de Nieul */
+ S3(12,4.2,8,'#e8dfcc',94,2.1,269);S3(12.4,.3,8.4,'#cfc2a4',94,4.25,269);gab(87.8,265,100.2,273,4.3,2.2,'#4a5568',1);
+ for(const[x,z]of[[87.5,264.5],[100.5,264.5],[87.5,273.5],[100.5,273.5]]){cyl(1.55,1.6,5.6,12,'#e8dfcc',x,2.8,z);cone(1.85,2.8,12,'#4a5568',x,7,z)}
+ for(let x=89.5;x<99;x+=2)for(const y of[1.4,3.1])S3(.6,.8,.08,'#2c3e50',x,y,264.96);S3(1.6,2.2,.1,'#5a3a1e',94,1.1,264.95);sign3d('CHÂTEAU DE NIEUL',94,4.9,264.7,3.8,'#4a5568');
+ panel(104.5,211.5);
+ /* roseaux le long des berges */
+ for(let ty=1;ty<MH-1;ty++)for(let tx=MINX+1;tx<MW-1;tx++){if(map[ty][tx]!==WAT||((tx*7+ty*13)%9))continue;const ok2=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const t=map[ty+b][tx+a];return t!==WAT&&t!==ROAD&&t!==GRAV});if(!ok2)continue;for(let k=0;k<3;k++)S3(.06,.6+k*.15,.06,k%2?'#5a8a3a':'#7a9a4a',tx+.2+k*.25,.3+k*.07,ty+.3+k*.2)}
+}
+/* canards sur les rivières */
+const DUCKS=[];for(const[x0,kind]of[[-30,0],[20,0],[60,0],[-20,2],[70,2]]){const g=new THREE.Group();const b=new THREE.Mesh(BOX,lam({color:'#8a6a4a'}));b.scale.set(.5,.25,.3);b.position.y=.12;const hd=new THREE.Mesh(BOX,lam({color:'#2e7a3a'}));hd.scale.set(.2,.2,.2);hd.position.set(.25,.32,0);const bk=new THREE.Mesh(BOX,lam({color:'#f1c40f'}));bk.scale.set(.12,.06,.1);bk.position.set(.4,.3,0);g.add(b,hd,bk);scene.add(g);DUCKS.push({g,x0,kind,ph:Math.random()*6})}
+function lmFrame(dt,t){for(const f of LMANIM)f(dt);for(const D of DUCKS){const x=D.x0+Math.sin(t*.08+D.ph)*9,dx=Math.cos(t*.08+D.ph);const z=D.kind===2?tY(Math.round(x))+1:mY(Math.round(x))+.5;D.g.position.set(x,Math.sin(t*2+D.ph)*.03,z+Math.sin(t*.3+D.ph)*.3);D.g.rotation.y=dx>0?0:Math.PI}}
+
 OBJS.push({id:'etal',n:'l’étal de Freddy',r:[82,147.4,90,148.4]},{id:'ticket',n:'le distributeur de tickets',r:[82,145,82.9,145.9]});
 bxs(.35,.5,.3,'#c0392b',82.4,1.0,145.2);sign3d('BOUCHERIE FREDDY',87,2.2,143.4,3.6,'#8a1f1f');fadeGroup([[80.9,1.3,143.9,93.1,1.42,153.1,'#8a2a2a']],[81,144,93,153]);
 ZONES.push({id:'bouch',n:'La boucherie de Freddy',lv:5,r:[81,143,93,153],door:[86.5,143.4]});
@@ -2104,8 +2233,8 @@ UPG.push({id:'mare',lv:8,c:6,n:'Une mare aux canards',d:'Nouvelle action : « No
  if(id==='serre'){const m=new THREE.Mesh(BOX,new THREE.MeshLambertMaterial({color:'#cfe8f4',transparent:true,opacity:.45}));m.scale.set(3.6,1.6,2.2);m.position.set(18,.8,88.2);scene.add(m);for(let i=0;i<6;i++)bxs(.25,.35,.25,'#2f8a3a',16.8+i*.5,.18,88.2);OBJS.push({id:'serre',n:'la serre',r:[16,87,20,89.4]})}
  if(id==='petanque'){bxs(4,.03,2,'#d8c8a0',25,.02,67);for(const[x,z]of[[24,66.6],[25.4,67.3],[26.2,66.8]]){const s=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),lam({color:'#9aa0a6'}));s.position.set(x,.1,z);scene.add(s)}OBJS.push({id:'petanque',n:'le terrain de pétanque',r:[23,66,27,68]})}
  if(id==='cabane'){for(const[x,z]of[[23.8,73.3],[25.2,73.3],[23.8,74.7],[25.2,74.7]])bxs(.15,1.6,.15,'#6b4423',x,.8,z);bxs(1.8,.1,1.8,'#8a5a3a',24.5,1.6,74);bxs(1.6,.9,1.6,'#b5895a',24.5,2.1,74);bxs(1.9,.12,1.9,'#c8643b',24.5,2.6,74);OBJS.push({id:'cabane',n:'la cabane dans l’arbre',r:[23.5,73,25.5,75]})}}}
-QUESTS.push({id:'champi',t:'Cueillir 5 champignons en forêt (JP ou Maé)',n:5,on:e=>e==='champi',r:2},{id:'wild',t:'Observer un animal sauvage',n:1,on:(e,d)=>e==='act'&&d.a.gx==='wild',r:2},{id:'nieul',t:'Rendre visite à la famille de Nieul-le-Virouil',n:1,on:(e,d)=>e==='act'&&d.T.obj==='voisin'&&d.T.vn&&['Claude','Carine','Thomas','Coline','Rooky'].includes(d.T.vn.v.name),r:2,lv:9},{id:'engin',t:'Conduire un engin à Nieul',n:1,on:(e,d)=>e==='drive'&&NIEULV.includes(d.type),r:2,lv:10},{id:'mp',t:'Saluer un autre joueur en ligne',n:1,on:e=>e==='mpsend',r:2,lv:2,online:1});
-ACH.push({id:'champ20',n:'Roi des cèpes',d:'Cueillir 20 champignons',k:'champi',v:20,r:2},{id:'nat5',n:'Naturaliste',d:'Observer 5 fois des animaux sauvages',k:'wild',v:5,r:2},{id:'eng1',n:'Petit conducteur d’engins',d:'Conduire un engin de Nieul',k:'engin',v:1,r:2},{id:'eng10',n:'Roi du chantier',d:'Conduire 10 fois un engin de Nieul',k:'engin',v:10,r:3},{id:'mp5',n:'Toujours en bande',d:'Faire 5 gestes avec d’autres joueurs en ligne',k:'mp',v:5,r:2});
+QUESTS.push({id:'fish',t:'Pêcher un poisson dans la rivière',n:1,on:e=>e==='fish',r:2},{id:'patri',t:'Découvrir 3 monuments (lire les panneaux)',n:3,on:e=>e==='patri',r:2},{id:'champi',t:'Cueillir 5 champignons en forêt (JP ou Maé)',n:5,on:e=>e==='champi',r:2},{id:'wild',t:'Observer un animal sauvage',n:1,on:(e,d)=>e==='act'&&d.a.gx==='wild',r:2},{id:'nieul',t:'Rendre visite à la famille de Nieul-le-Virouil',n:1,on:(e,d)=>e==='act'&&d.T.obj==='voisin'&&d.T.vn&&['Claude','Carine','Thomas','Coline','Rooky'].includes(d.T.vn.v.name),r:2,lv:9},{id:'engin',t:'Conduire un engin à Nieul',n:1,on:(e,d)=>e==='drive'&&NIEULV.includes(d.type),r:2,lv:10},{id:'mp',t:'Saluer un autre joueur en ligne',n:1,on:e=>e==='mpsend',r:2,lv:2,online:1});
+ACH.push({id:'fish10',n:'Pêcheur de la Seugne',d:'Attraper 10 poissons',k:'fish',v:10,r:2},{id:'patri8',n:'Guide du patrimoine',d:'Découvrir 8 monuments de Clion et de Nieul',k:'patri',v:8,r:3},{id:'champ20',n:'Roi des cèpes',d:'Cueillir 20 champignons',k:'champi',v:20,r:2},{id:'nat5',n:'Naturaliste',d:'Observer 5 fois des animaux sauvages',k:'wild',v:5,r:2},{id:'eng1',n:'Petit conducteur d’engins',d:'Conduire un engin de Nieul',k:'engin',v:1,r:2},{id:'eng10',n:'Roi du chantier',d:'Conduire 10 fois un engin de Nieul',k:'engin',v:10,r:3},{id:'mp5',n:'Toujours en bande',d:'Faire 5 gestes avec d’autres joueurs en ligne',k:'mp',v:5,r:2});
 
 /* ===== jeu en ligne en direct (Supabase Realtime) ===== */
 const RPL={};let mpCh=null,mpOnline=1,mpLast=0,mpLastPos='';
@@ -2145,7 +2274,7 @@ const FLOCKS=[0,1,2].map(i=>{const g=new THREE.Group();const birds=[];for(let j=
 function birdsFrame(dt,t){const c=CH[active];for(const F of FLOCKS){F.a+=F.sp*dt;const cx=c.px*S,cz=c.py*S;F.g.position.set(cx+Math.cos(F.a)*F.r,F.h+Math.sin(t*.5+F.r)*.8,cz+Math.sin(F.a)*F.r);F.g.rotation.y=-F.a;for(const B of F.birds){const f=Math.sin(t*10+B.ph)*.6;B.wl.rotation.z=f;B.wr.rotation.z=-f}}}
 /* fumée des cheminées + bavardages */
 let chatAt2=0;const CHAT=['Bonjour !','Il fait beau aujourd’hui !','Vous avez vu le match ?','Le marché, c’est jeudi !','Ah, la Renauderie…','JP a encore râlé ce matin.','Quelle belle journée !','Il paraît que Freddy a des merguez.','On se voit au café ?','Ma voisine a des poules aussi !'];
-function lifeTick(){const now=Date.now(),c=CH[active];if(now>chatAt2){chatAt2=now+3500+Math.random()*3000;const pp=fauna.filter(f=>f.kind==='voisin'&&!f.away&&f.v&&(f.v.pass||f.v.vil)&&!f.v.dog&&!f.v.wild&&Math.hypot(f.px-c.px,f.py-c.py)<22*T);if(pp.length){const f=pp[Math.floor(Math.random()*pp.length)];float(f.px,f.py,CHAT[Math.floor(Math.random()*CHAT.length)],'#fffbea',2.2)}}
+function lifeTick(){const now=Date.now(),c=CH[active];if(now>chatAt2){chatAt2=now+3500+Math.random()*3000;const pp=fauna.filter(f=>f.kind==='voisin'&&!f.away&&f.v&&(f.v.pass||f.v.vil)&&!f.v.dog&&!f.v.wild&&!f.v.model&&Math.hypot(f.px-c.px,f.py-c.py)<22*T);if(pp.length){const f=pp[Math.floor(Math.random()*pp.length)];float(f.px,f.py,CHAT[Math.floor(Math.random()*CHAT.length)],'#fffbea',2.2)}}
  if(Math.random()<.35)try{sfx('tweet')}catch(e){}}
 function chimneyFrame(dt){if(Math.random()>dt*4)return;const c=CH[active];const near=NBRS.filter(q=>Math.hypot((q[0]+q[2])/2-c.px*S,(q[1]+q[3])/2-c.py*S)<24);if(!near.length)return;const q=near[Math.floor(Math.random()*near.length)];parts.push({x:q[2]-1.5+Math.random()*.3,y:3.2,z:q[1]+1.5+Math.random()*.3,vx:(Math.random()-.5)*.2,vy:.6+Math.random()*.3,vz:(Math.random()-.5)*.2,t:1.6,col:C('#e8e8e8'),fl:1})}
 /* animaux sauvages : ils fuient quand on approche */
