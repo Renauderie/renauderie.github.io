@@ -77,7 +77,7 @@ button{font:inherit;cursor:pointer;border:0}
 #stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:3px solid rgba(255,255,255,.6);background:rgba(0,0,0,.15);display:none;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.85);border:3px solid var(--ink)}
 body.intro #top,body.intro #flair,body.intro #strip,body.intro #acts,body.intro #panel,body.intro #stick{visibility:hidden}
-@media (max-width:700px){#panel[style*='block'] ~ #acts{display:none!important}}
+#panel[style*='block'] ~ #acts{bottom:auto;top:calc(env(safe-area-inset-top) + 124px)}
 #ovIntro{background:linear-gradient(180deg,rgba(18,40,70,.62) 0%,rgba(18,40,70,.1) 42%,rgba(10,20,10,.15) 60%,rgba(10,20,10,.7) 100%);align-items:stretch}
 #introBox{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;max-width:460px;margin:auto;height:100%;padding:calc(env(safe-area-inset-top) + 18px) 4px calc(env(safe-area-inset-bottom) + 10px);text-align:center}
 .sign{animation:swing 3.2s ease-in-out infinite;transform-origin:50% -30px;background:#1d4fa0;color:#fff;font:800 14px/1 Nunito,sans-serif;padding:8px 14px;border:3px solid #fff;outline:3px solid #1d4fa0;border-radius:10px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
@@ -307,7 +307,10 @@ set(-55,117,-51,122,MON);set(-50,159,-49,160,MON);set(-11,177,-5,188,MON);set(31
 set(93,156,99,167,WALL);set(94,157,98,166,FL);set(95,156,96,156,DOOR);set(98,158,98,165,FURN);set(94,160,95,160,FURN);set(94,163,95,163,FURN);
 /* ---- maison de Maé et Will : 15 chemin de chez Belot (longère + chai, four à pain, laiterie) ---- */
 const STONEW=new Set();const stoneSet=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)STONEW.add(x+','+y)};
-set(-58,210,4,254,G);set(-57,214,9,215,GRAV);set(-6,216,-5,236,GRAV);set(-50,234,-6,236,GRAV);
+set(-70,208,8,254,G);set(-57,214,9,215,GRAV);
+set(-68,209,6,209,FEN);set(-68,253,6,253,FEN);set(-68,209,-68,253,FEN);set(6,209,6,253,FEN);set(6,214,6,215,GRAV);
+set(-66,236,-52,236,FEN);set(-66,251,-52,251,FEN);set(-66,236,-66,251,FEN);set(-52,236,-52,251,FEN);set(-52,242,-52,244,G);
+set(-62,218,-55,224,SOIL);set(-16,241,-12,245,WAT);set(-6,216,-5,236,GRAV);set(-50,234,-6,236,GRAV);
 set(-50,226,-22,233,WALL);set(-49,227,-23,232,FL);for(const x of[-44,-40,-33,-28])set(x,227,x,232,WALL);for(const x of[-44,-40,-33,-28])set(x,229,x,230,DOOR);
 set(-47,233,-46,233,DOOR);set(-42,233,-42,233,DOOR);set(-36,233,-36,233,DOOR);set(-30,233,-29,233,DOOR);set(-25,233,-25,233,DOOR);
 set(-29,219,-8,226,WALL);set(-28,220,-9,225,FL);set(-25,226,-24,226,DOOR);set(-26,219,-26,219,DOOR);set(-14,219,-13,219,DOOR);set(-12,226,-11,226,DOOR);
@@ -329,7 +332,7 @@ const fp=(x,z,w,l,al)=>al?[x-l/2,z-w/2,x+l/2,z+w/2]:[x-w/2,z-l/2,x+w/2,z+l/2];
 const blocked=new Set();for(const[t,x,z,w,l,al]of CARS){const r=fp(x,z,w,l,al);for(let ty=Math.floor(r[1]+.15);ty<=Math.floor(r[3]-.15);ty++)for(let tx=Math.floor(r[0]+.15);tx<=Math.floor(r[2]-.15);tx++)blocked.add(tx+','+ty)}
 const TRAMP={x:36.5,z:85,r:1.7};
 let gateOpen=false,gateAng=0;
-const trees=[[47,47,0],[48,82,0],[25,88,0],[16,70,0],[15,76,0],[33,77,1],[22,74,1],[44,88,0],[16,88,0],[25,8,1],[33,18,1],[27,28,1],[8,6,0],[12,20,0],[46,8,0],[52,22,0],[6,34,0],[56,36,0],[6,62,0],[58,64,0],[8,80,0],[58,84,0]];
+const trees=[[-64,212,1],[-61,212,1],[-58,212,1],[-64,216,1],[-61,216,1],[-58,216,1],[-64,227,0],[-58,230,0],[-3,240,0],[-1,228,0],[-10,248,0],[-36,250,0],[-60,248,0],[-48,246,0],[47,47,0],[48,82,0],[25,88,0],[16,70,0],[15,76,0],[33,77,1],[22,74,1],[44,88,0],[16,88,0],[25,8,1],[33,18,1],[27,28,1],[8,6,0],[12,20,0],[46,8,0],[52,22,0],[6,34,0],[56,36,0],[6,62,0],[58,64,0],[8,80,0],[58,84,0]];
 for(const t of[[-28,40,0],[-10,30,0],[-48,20,0],[-62,22,0],[-35,64,0],[-52,66,0],[-30,88,0],[-56,86,0],[-18,26,0],[-4,10,0],[70,82,0],[77,88,0],[45,10,0],[54,12,0],[100,40,0],[-48,40,0],[-66,44,0],[60,80,0]])trees.push(t);
 const trunk=new Set(trees.map(t=>t[0]+','+t[1]));
 const FTREES=[];{let sd=777;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(const[x0,y0,x1,y1]of FORESTS)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(map[y][x]!==FOREST||r()>.24)continue;if(trunk.has((x-1)+','+y)||trunk.has(x+','+(y-1))||trunk.has((x-1)+','+(y-1)))continue;FTREES.push([x,y,r()<.4?1:0,r()]);trunk.add(x+','+y)}}
@@ -341,7 +344,7 @@ const flag=k=>()=>FLAGS[k]>Date.now();
 let bazar=null;
 function placeBazar(x,y){clearBazar();const g=new THREE.Group();[['#c0392b',.3,.25,.4],['#2f6db5',.35,.18,.3],['#f1c40f',.22,.22,.22],['#8e44ad',.4,.12,.25],['#e67e22',.18,.3,.18]].forEach(([c,w,hh,d],i)=>{const m=new THREE.Mesh(BOX,lam({color:c}));m.scale.set(w,hh,d);m.position.set((Math.random()-.5)*.6,hh/2+(i>2?.2:0),(Math.random()-.5)*.6);m.rotation.y=Math.random()*3;m.castShadow=true;g.add(m)});g.position.set(x*S,0,y*S);scene.add(g);bazar={g,x,y};OBJS.push({id:'bazar',n:'le bazar',r:[x*S-.7,y*S-.7,x*S+.7,y*S+.7]})}
 function clearBazar(){if(bazar){scene.remove(bazar.g);bazar=null}const i=OBJS.findIndex(o=>o.id==='bazar');if(i>=0)OBJS.splice(i,1)}
-const HOUT=new Set([PR,GATE,G,GRAV,ROAD,TERR,SOIL,SAND,PITCH,BARR,HAND,FOREST]);
+const HOUT=new Set([PR,GATE,G,GRAV,ROAD,TERR,SOIL,SAND,PITCH,BARR,HAND,FOREST,FIELD,COLZA,VIGNE]);
 let ZLOCK=null;
 function pass(tx,ty,kind){if(tx<MINX||ty<0||tx>=MW||ty>=MH)return false;{const t0=map[ty][tx];if((t0===DOOR||t0===GATE||t0===BARR)&&ZLOCK&&ZLOCK(tx,ty))return false}const t=map[ty][tx];if(t===PGATE){if(!gateOpen)return jumping;return kind!=='horse'||!!(horsesOut||freeHorse||jumping)}if((kind==='horse'||kind==='human')&&jumping&&(t===FEN||t===HED||t===GATE||blocked.has(tx+','+ty)))return true;if(SOLID.has(t)||trunk.has(tx+','+ty)||blocked.has(tx+','+ty))return false;if(kind==='horse'){if(jumping&&(t===FEN||t===HED||t===GATE))return true;return horsesOut||freeHorse?HOUT.has(t):t===PR}return true}
 const inHouse=(x,y)=>(x>=28*T&&x<49*T&&y>=55*T&&y<66*T)||(x>=36*T&&x<49*T&&y>=65*T&&y<76*T);
@@ -905,7 +908,7 @@ function move(c,dx,dy){if(!canAt(c.px,c.py,c.kind)&&!jumping){c.px+=dx;c.py+=dy;
 /* ---------- entrées ---------- */
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' '){e.preventDefault();doJump()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 let joy=null;const stick=document.getElementById('stick'),knob=stick.firstElementChild;
-const ptrs=new Map();let pinch=null,zoom=1,panX=0,panZ=0,camL=20;try{zoom=+localStorage.getItem('b17zoom')||1}catch(e){}
+const ptrs=new Map();let panBack=false,pinch=null,zoom=1,panX=0,panZ=0,camL=20;try{zoom=+localStorage.getItem('b17zoom')||1}catch(e){}
 function tapPick(cx,cy){try{const R=ov.getBoundingClientRect(),kx=ov.width/R.width,ky=ov.height/R.height,X=(cx-R.left)*kx,Y=(cy-R.top)*ky;let best=-1,bd=34*kx;
  CH.forEach((o,i)=>{if(i===active||!o.unlocked||o.inVan||(driving&&driving.r===o)||!o.g.visible)return;const[a1,b1,ok1]=scr(o.px*S,.15,o.py*S),[a2,b2,ok2]=scr(o.px*S,hgt(o)+.2,o.py*S);if(!ok1||!ok2)return;const vx=a2-a1,vy=b2-b1,L=vx*vx+vy*vy||1,u=Math.max(0,Math.min(1,((X-a1)*vx+(Y-b1)*vy)/L)),d=Math.hypot(X-a1-u*vx,Y-b1-u*vy);if(d<bd){bd=d;best=i}});
  if(best>=0){const s=$('slot'+best);if(s)s.click();else select(best);const o=CH[best];if(active===best){float(o.px,o.py,'C’est '+o.name+' !','#fffbea',hgt(o)+.3);try{sfx('pop')}catch(e){}}}}catch(e){}}
@@ -913,8 +916,8 @@ function setZoom(z){zoom=Math.max(.3,Math.min(14,z));try{localStorage.setItem('b
 const pd2=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
 ov.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});ov.setPointerCapture(e.pointerId);
  if(ptrs.size===2){joy=null;stick.style.display='none';const q=[...ptrs.values()];pinch={d0:pd2(),z0:zoom,a0:pang(),y0:yaw,cx:(q[0].x+q[1].x)/2,cy:(q[0].y+q[1].y)/2,px:panX,pz:panZ};tutoEv('twofinger');return}
- if(ptrs.size===1){joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0,t0:performance.now(),mv:0};stick.style.display='block';stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';knob.style.transform=''}});
-ov.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&ptrs.size===2){setZoom(pinch.z0*pinch.d0/Math.max(10,pd2()));let da=pang()-pinch.a0;da=Math.atan2(Math.sin(da),Math.cos(da));setYaw(pinch.y0-da);{const q=[...ptrs.values()],dx=(q[0].x+q[1].x)/2-pinch.cx,dy=(q[0].y+q[1].y)/2-pinch.cy,k=.85*camL/innerHeight,cy=Math.cos(yaw),sy=Math.sin(yaw);panX=pinch.px-(cy*dx+sy*dy)*k;panZ=pinch.pz-(-sy*dx+cy*dy)*k;const pl=Math.hypot(panX,panZ);if(pl>45){panX*=45/pl;panZ*=45/pl}}return}
+ if(ptrs.size===1){if(panX||panZ)panBack=true;joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0,t0:performance.now(),mv:0};stick.style.display='block';stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';knob.style.transform=''}});
+ov.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&ptrs.size===2){setZoom(pinch.z0*pinch.d0/Math.max(10,pd2()));let da=pang()-pinch.a0;da=Math.atan2(Math.sin(da),Math.cos(da));setYaw(pinch.y0+da);{const q=[...ptrs.values()],dx=(q[0].x+q[1].x)/2-pinch.cx,dy=(q[0].y+q[1].y)/2-pinch.cy,k=.85*camL/innerHeight,cy=Math.cos(yaw),sy=Math.sin(yaw);panX=pinch.px-(cy*dx+sy*dy)*k;panZ=pinch.pz-(-sy*dx+cy*dy)*k;const pl=Math.hypot(panX,panZ);if(pl>260){panX*=260/pl;panZ*=260/pl}}panBack=false;return}
  if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;joy.mv=Math.max(joy.mv,Math.hypot(dx,dy));const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`});
 const endJoy=e=>{if(e.type==='pointerup'&&joy&&e.pointerId===joy.id&&ptrs.size===1&&joy.mv<10&&performance.now()-joy.t0<400)tapPick(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(joy&&e.pointerId===joy.id){joy=null;stick.style.display='none'}};ov.addEventListener('pointerup',endJoy);ov.addEventListener('pointercancel',endJoy);
 ov.addEventListener('wheel',e=>{e.preventDefault();if(e.shiftKey)setYaw(yaw+e.deltaY*.004);else setZoom(zoom*Math.exp(e.deltaY*.0015))},{passive:false});
@@ -1961,7 +1964,7 @@ function gTick(s){const now=Date.now();rollQuests();xpUpdate();visitTick();zoneT
  if(has('poul')&&now>eggAt){eggAt=now+120000;reserve.oeuf=(reserve.oeuf||0)+1;float(44*T,81*T,'+1 œuf','#fff6b0',1.4);hudSlow()}
  if(has('guirl'))CH.forEach(o=>{if(o.unlocked&&o.px>29*T&&o.px<36*T&&o.py>66*T&&o.py<75*T)o.mood=Math.min(100,o.mood+.4*s)});
  if(swingSeat){const near=CH.some(o=>o.unlocked&&Math.hypot(o.px-19*T,o.py-70*T)<26);swingSeat.userData.a=(swingSeat.userData.a||0)+s}}
-function gFrame(dt){miniUpdate(dt);ballUpdate(dt);vanimFrame(dt);mpFrame(dt,performance.now()/1000);mushTick();lmFrame(dt,performance.now()/1000);trafficFrame(dt);birdsFrame(dt,performance.now()/1000);chimneyFrame(dt);wildFrame();if(swingSeat){const near=CH.some(o=>o.unlocked&&o.anim&&Math.hypot(o.px-19*T,o.py-70*T)<30);swingSeat.rotation.z+=((near?Math.sin(performance.now()/450)*.5:Math.sin(performance.now()/1400)*.05)-swingSeat.rotation.z)*Math.min(1,dt*4)}}
+function gFrame(dt){if(panBack){const k=Math.max(0,1-dt*5);panX*=k;panZ*=k;if(Math.hypot(panX,panZ)<.05){panX=panZ=0;panBack=false}}miniUpdate(dt);ballUpdate(dt);vanimFrame(dt);mpFrame(dt,performance.now()/1000);mushTick();lmFrame(dt,performance.now()/1000);trafficFrame(dt);birdsFrame(dt,performance.now()/1000);chimneyFrame(dt);wildFrame();if(swingSeat){const near=CH.some(o=>o.unlocked&&o.anim&&Math.hypot(o.px-19*T,o.py-70*T)<30);swingSeat.rotation.z+=((near?Math.sin(performance.now()/450)*.5:Math.sin(performance.now()/1400)*.05)-swingSeat.rotation.z)*Math.min(1,dt*4)}}
 const gDecay=o=>(has('niche')&&o.kind==='dog'?.6:1)*(has('abri')&&o.kind==='horse'?.6:1);
 
 /* ----- bandeau + bulles ----- */
@@ -2363,7 +2366,11 @@ const FLOCKS=[0,1,2].map(i=>{const g=new THREE.Group();const birds=[];for(let j=
 function birdsFrame(dt,t){const c=CH[active];for(const F of FLOCKS){F.a+=F.sp*dt;const cx=c.px*S,cz=c.py*S;F.g.position.set(cx+Math.cos(F.a)*F.r,F.h+Math.sin(t*.5+F.r)*.8,cz+Math.sin(F.a)*F.r);F.g.rotation.y=-F.a;for(const B of F.birds){const f=Math.sin(t*10+B.ph)*.6;B.wl.rotation.z=f;B.wr.rotation.z=-f}}}
 /* fumée des cheminées + bavardages */
 let chatAt2=0;const CHAT=['Bonjour !','Il fait beau aujourd’hui !','Vous avez vu le match ?','Le marché, c’est jeudi !','Ah, la Renauderie…','JP a encore râlé ce matin.','Quelle belle journée !','Il paraît que Freddy a des merguez.','On se voit au café ?','Ma voisine a des poules aussi !'];
-function lifeTick(){const now=Date.now(),c=CH[active];if(now>chatAt2){chatAt2=now+3500+Math.random()*3000;const pp=fauna.filter(f=>f.kind==='voisin'&&!f.away&&f.v&&(f.v.pass||f.v.vil)&&!f.v.dog&&!f.v.wild&&!f.v.model&&Math.hypot(f.px-c.px,f.py-c.py)<22*T);if(pp.length){const f=pp[Math.floor(Math.random()*pp.length)];float(f.px,f.py,CHAT[Math.floor(Math.random()*CHAT.length)],'#fffbea',2.2)}}
+let rookyT=Date.now()+60000+Math.random()*90000,rookyHome=null;
+function rookyTick(now,c){const rk=fauna.find(f=>f.v&&f.v.name==='Rooky');if(!rk||now<rookyT)return;const far=(x,y)=>Math.hypot(x-c.px,y-c.py)>18*T;
+ if(!rookyHome){rookyHome=rk.area;rk.area=[-48,212,-4,252];if(far(rk.px,rk.py)&&far(-1*T,215*T)){rk.px=-1*T;rk.py=215*T}rk.tx=-30*T;rk.ty=238*T;rk.wait=0;rookyT=now+60000+Math.random()*60000;if(!far(-25*T,235*T))float(-1*T,215*T,'Rooky vient se balader chez Maé et Will !','#fffbea',1.6)}
+ else{rk.area=rookyHome;rookyHome=null;if(far(rk.px,rk.py)){rk.px=(rk.area[0]+rk.area[2])/2*T;rk.py=(rk.area[1]+rk.area[3])/2*T}rk.tx=0;rookyT=now+150000+Math.random()*150000}}
+function lifeTick(){const now=Date.now(),c=CH[active];try{rookyTick(now,c)}catch(e){}if(now>chatAt2){chatAt2=now+3500+Math.random()*3000;const pp=fauna.filter(f=>f.kind==='voisin'&&!f.away&&f.v&&(f.v.pass||f.v.vil)&&!f.v.dog&&!f.v.wild&&!f.v.model&&Math.hypot(f.px-c.px,f.py-c.py)<22*T);if(pp.length){const f=pp[Math.floor(Math.random()*pp.length)];float(f.px,f.py,CHAT[Math.floor(Math.random()*CHAT.length)],'#fffbea',2.2)}}
  if(Math.random()<.35)try{sfx('tweet')}catch(e){}}
 function chimneyFrame(dt){if(Math.random()>dt*4)return;const c=CH[active];const near=NBRS.filter(q=>Math.hypot((q[0]+q[2])/2-c.px*S,(q[1]+q[3])/2-c.py*S)<24);if(!near.length)return;const q=near[Math.floor(Math.random()*near.length)];parts.push({x:q[2]-1.5+Math.random()*.3,y:3.2,z:q[1]+1.5+Math.random()*.3,vx:(Math.random()-.5)*.2,vy:.6+Math.random()*.3,vz:(Math.random()-.5)*.2,t:1.6,col:C('#e8e8e8'),fl:1})}
 /* animaux sauvages : ils fuient quand on approche */
