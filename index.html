@@ -23,6 +23,9 @@ button{font:inherit;cursor:pointer;border:0}
 .card{background:var(--cream);border:3px solid var(--ink);border-radius:6px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 #who{padding:6px 8px;flex:1 1 auto;max-width:300px}
 #who b{font-size:11px;display:block}
+#stChip{margin-top:5px;padding:4px 6px;border-radius:8px;background:#fff3c4;border:2px solid #20170f;font:800 11px Nunito,sans-serif;line-height:1.25;cursor:pointer;pointer-events:auto}#stChip:empty{display:none}
+.stCh{border:2px solid #20170f;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fffaf0}.stCh.cur{background:#fff3c4}.stCh ul{margin:6px 0 0;padding-left:4px;list-style:none}.stCh li{font-size:14px;margin:4px 0}.stCh li.ok{color:#2f8a3a;text-decoration:line-through}
+.stAns{display:block;width:100%;margin:8px 0;padding:10px;border:3px solid #20170f;border-radius:10px;background:#fff;font:800 15px Nunito,sans-serif;cursor:pointer}
 #who small{font-size:13px;font-weight:800;display:block;margin-top:2px}
 #hpRow{display:none;align-items:center;gap:6px;margin-top:4px;font:800 12px Nunito,sans-serif}#hpRow .bar{flex:1;margin:0}#hpBar{background:#e0413a!important}
 .slot s{position:absolute;left:6px;right:6px;bottom:2px;height:4px;border-radius:2px;background:#e0413a;display:none}
@@ -146,9 +149,9 @@ input{font:16px Nunito,sans-serif;padding:10px;border:3px solid var(--ink);borde
 <canvas id="gl"></canvas><canvas id="cv"></canvas>
 
 <div id="top">
-  <div id="who" class="card"><b class="px" id="wName">Pooky</b><small id="wGoal">0/10 os</small><small id="wLikes"></small><small id="wBarL" class="lbl">Humeur</small><div id="hpRow"><span>Santé</span><div class="bar"><i id="hpBar"></i></div></div><div class="bar"><i id="wBar"></i></div></div>
+  <div id="who" class="card"><b class="px" id="wName">Pooky</b><small id="wGoal">0/10 os</small><small id="wLikes"></small><small id="wBarL" class="lbl">Humeur</small><div id="hpRow"><span>Santé</span><div class="bar"><i id="hpBar"></i></div></div><div class="bar"><i id="wBar"></i></div><div id="stChip" role="button" aria-label="Voir l’histoire"></div></div>
   <div id="score" class="card" title="Niveau de la Renauderie"><b class="px" id="sTot">0</b><small class="px" id="sSub">points</small><div class="bar" id="joy"><i id="joyBar"></i></div><small id="mpChip" style="display:none;font-size:10px;color:#2f8a3a;font-weight:800;margin-top:2px"></small></div>
-  <div id="tools"><button class="px card" id="bMenu" aria-label="Menu">☰</button><button class="px card" id="bQ" aria-label="Quêtes, défis et niveaux">★</button><div id="menuPop" class="card"><button id="bLb" aria-label="Classement">Classement</button><button id="bHome" aria-label="Ramener tout le monde à la maison">🏠 Tout le monde à la maison</button><button id="bHelp" aria-label="Aide">Aide</button><button id="bSnd" aria-label="Son">♪</button></div></div>
+  <div id="tools"><button class="px card" id="bMenu" aria-label="Menu">☰</button><button class="px card" id="bQ" aria-label="Quêtes, défis et niveaux">★</button><div id="menuPop" class="card"><button id="bLb" aria-label="Classement">Classement</button><button id="bStory" aria-label="Histoire">📖 Histoire</button><button id="bHome" aria-label="Ramener tout le monde à la maison">🏠 Tout le monde à la maison</button><button id="bHelp" aria-label="Aide">Aide</button><button id="bSnd" aria-label="Son">♪</button></div></div>
 </div>
 <div id="flair" class="card px">Flair : froid</div>
 
@@ -189,6 +192,7 @@ input{font:16px Nunito,sans-serif;padding:10px;border:3px solid var(--ink);borde
   <div id="gBody"></div>
   <button class="ghost" id="gClose">Fermer</button>
 </div></div>
+<div class="ov" id="ovStory"><div class="card"><small class="px" id="stTitle" style="display:block;color:#a0522d;margin-bottom:8px"></small><canvas id="stPic" width="64" height="64" style="width:64px;height:64px;display:block;margin:0 auto"></canvas><b id="stName" style="display:block;margin:6px 0 2px;font-size:15px"></b><p id="stText" style="font-size:16px;line-height:1.45"></p><div id="stJ" style="display:none;text-align:left"></div><button class="big" id="stNext">Suite ›</button></div></div>
 <div class="ov" id="ovName"><div class="card" style="text-align:center">
   <h2 class="px">Comment tu t’appelles ?</h2>
   <p>Ton prénom apparaîtra dans le classement de la famille.</p>
@@ -1714,6 +1718,7 @@ function showUnlock(i){const c=CH[i];const a=$('unArt'),g=a.getContext('2d');g.c
 {const g=$('introArt').getContext('2d');CH.forEach((c,i)=>{const x=30+i*60;g.fillStyle=i?'#cbbd9f':c.bg;g.beginPath();g.arc(x,32,28,0,7);g.fill();g.lineWidth=3;g.strokeStyle='#20170f';g.stroke();if(i===0){g.save();g.beginPath();g.arc(x,32,26,0,7);g.clip();g.drawImage(c.img,x-30,2,60,60);g.restore()}else{g.fillStyle='#20170f';g.font='22px "Press Start 2P",monospace';g.textAlign='center';g.fillText('?',x,44)}})}
 document.body.classList.add('intro');$('bPlay').onclick=()=>{$('ovIntro').classList.remove('show');document.body.classList.remove('intro');audioInit();sfx('unlock');if(!pname){$('ovName').classList.add('show');setTimeout(()=>{try{$('nmInput').focus()}catch(e){}},300)}else{save();tutoStart()}};
 $('nmGo').onclick=()=>{const v=$('nmInput').value.trim().slice(0,18);if(!v){$('nmInput').focus();return}pname=v;$('ovName').classList.remove('show');sfx('unlock');save();lastPushed=-1;try{push()}catch(e){}toast(`Bonne partie, ${pname} !`,2400);tutoStart()};$('nmInput').onkeydown=e=>{if(e.key==='Enter')$('nmGo').click()};
+$('bStory').onclick=()=>{if(gReady&&GM.story)stJournal()};$('stChip').onclick=e=>{e.stopPropagation();if(gReady&&GM.story)stJournal()};
 $('bHome').onclick=()=>{try{if(driving)endDrive(true)}catch(e){}try{if(riding)dismount()}catch(e){}try{if(biking)dropBike()}catch(e){}
  for(const c of CH){if(!c.unlocked||c.inVan)continue;const R=c.kind==='horse'?[21,30,25,35]:[29,56,48,75];const p=randIn(R,c.kind);if(!p)continue;c.px=p[0];c.py=p[1];c.path=null;c.anim=null;c.jumpT=0;c.walk=0;c.escJump=0}
  panX=panZ=0;sfx('unlock');toast('Tout le monde est rentré à la maison ! Les chevaux sont sous l’abri.',3000);hudSlow();try{save()}catch(e){}};
@@ -1956,7 +1961,7 @@ function gEv(e,d={}){try{
 }catch(err){console.warn(err)}}
 
 /* ----- tick (chaque seconde) ----- */
-function gTick(s){const now=Date.now();rollQuests();xpUpdate();visitTick();zoneTick();butcherTick();familyTick();lifeTick();indoorTick();
+function gTick(s){const now=Date.now();try{storyTick()}catch(e){}rollQuests();xpUpdate();visitTick();zoneTick();butcherTick();familyTick();lifeTick();indoorTick();
  if(demand){if(!demand.o.unlocked)demand=null;else if(now>demand.until){const o=demand.o;demand=null;o.mood=Math.max(0,o.mood-15);float(o.px,o.py,'Boude…','#9cc3ff',hgt(o)+.3);toast(`${o.name} boude : sa demande est restée sans réponse.`,2600)}}
  else if(!mini&&now>dmNext){newDemand();dmNext=now+240000+Math.random()*180000}
  if(gev){if(gev.e.check())endEvent(true);else if(now>gev.until)endEvent(false)}
@@ -1977,7 +1982,7 @@ function gHud(){const now=Date.now(),L=[];
  if(demand)L.push(`${demand.txt} · ${fmt((demand.until-now)/1000)}`);
  const el=$('gBan'),sig=L.join('|');if(sig!==banSig){banSig=sig;el.innerHTML=L.join('<br>');el.style.display=L.length?'block':'none';const b=$('gStop');if(b)b.onclick=()=>{if(mini){mini.t=1e9;miniUpdate(0)}}}}
 function arrowTo(x,y,u,col){const W2=ov.width,H2=ov.height,m=u*10;if(x>m&&x<W2-m&&y>m*2.4&&y<H2-m*3)return;const cx=W2/2,cy=H2/2,a=Math.atan2(y-cy,x-cx),r=Math.min(W2/2-m,H2/2-m*2.4);const ax=cx+Math.cos(a)*r,ay=cy+Math.sin(a)*r;oc.save();oc.translate(ax,ay);oc.rotate(a);oc.fillStyle='#20170f';oc.beginPath();oc.moveTo(u*5,0);oc.lineTo(-u*3,-u*4);oc.lineTo(-u*3,u*4);oc.fill();oc.fillStyle=col;oc.beginPath();oc.moveTo(u*3.6,0);oc.lineTo(-u*2,-u*2.8);oc.lineTo(-u*2,u*2.8);oc.fill();oc.restore()}
-function gDraw(u){mpDraw(u);const tn=performance.now()/1000;oc.textAlign='center';oc.textBaseline='middle';
+function gDraw(u){mpDraw(u);try{stDraw(u)}catch(e){}const tn=performance.now()/1000;oc.textAlign='center';oc.textBaseline='middle';
  for(const o of CH){const A=o.anim;if(!A||!A.emo||!o.unlocked||(A.to&&A.t<A.pre))continue;const k=Math.min(1,(A.t-(A.pre||0))/.25);const[x,y,ok]=scr(o.px*S,hgt(o)+.85+Math.sin(tn*5)*.05,o.py*S);if(!ok)continue;const r=u*5.6*k;
   oc.fillStyle='#20170f';oc.beginPath();oc.arc(x,y,r+u*.6,0,Math.PI*2);oc.fill();oc.fillStyle='#fffbea';oc.beginPath();oc.arc(x,y,r,0,Math.PI*2);oc.fill();oc.beginPath();oc.moveTo(x-u,y+r*.8);oc.lineTo(x,y+r+u*2);oc.lineTo(x+u,y+r*.8);oc.fill();
   oc.font=`${Math.round(r*1.15)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;oc.fillText(A.emo,x,y+u*.2)}
@@ -2018,7 +2023,7 @@ function claimGifts(){if(!uid)return;for(const r of allDocs){for(const g of(r.gi
 {const tb=document.querySelector('.ttl b');if(tb){const tx=tb.textContent;tb.textContent='';[...tx].forEach((ch,i)=>{const s=document.createElement('i');s.textContent=ch===' '||ch==='\u00a0'?'\u00a0':ch;s.style.setProperty('--i',i);s.onclick=()=>{s.classList.remove('boing');void s.offsetWidth;s.classList.add('boing');try{sfx('pop')}catch(e){}};s.onanimationend=e=>{if(e.animationName==='boing')s.classList.remove('boing')};tb.append(s)})}}
 $('bQ').onclick=()=>{sfx('click');$('menuPop').classList.remove('show');openG()};
 $('bMenu').onclick=e=>{e.stopPropagation();sfx('click');$('menuPop').classList.toggle('show')};
-for(const id of['bLb','bHelp','bSnd','bHome'])$(id).addEventListener('click',()=>{if(id!=='bSnd')$('menuPop').classList.remove('show')});
+for(const id of['bLb','bHelp','bSnd','bHome','bStory'])$(id).addEventListener('click',()=>{if(id!=='bSnd')$('menuPop').classList.remove('show')});
 document.addEventListener('pointerdown',e=>{const p=$('menuPop');if(p.classList.contains('show')&&!p.contains(e.target)&&e.target!==$('bMenu'))p.classList.remove('show')});
 $('who').onclick=()=>{$('who').classList.toggle('open')};
 try{if(localStorage.getItem('b17rmin')!=='0'&&innerWidth<=700)document.body.classList.add('rmin')}catch(e){}
@@ -2288,6 +2293,163 @@ OBJS.push({id:'maison_wm',n:'la boîte aux lettres de Maé et Will',c:[-4.5,217.
   if(t===FIELD){const hh=.42+r*.22;M4.compose(V.set(x+.5,hh/2,z),Q,SC.set(1.02,hh,.3));wh.setMatrixAt(a,M4);wh.setColorAt(a,C3.set(WC[Math.floor(r*4)]));a++}
   else{const hh=.5+r*.22;M4.compose(V.set(x+.5,hh/2,z),Q,SC.set(1.02,hh,.3));cs.setMatrixAt(b,M4);cs.setColorAt(b,C3.set(r<.5?'#5f8f3a':'#6a9a42'));M4.compose(V.set(x+.5,hh+.06,z),Q,SC.set(1.02,.16,.44));cf.setMatrixAt(b,M4);cf.setColorAt(b,C3.set(FC[Math.floor(r*3)]));b++}}}
  wh.count=a;cs.count=b;cf.count=b;for(const m of[wh,cs,cf]){m.castShadow=true;m.receiveShadow=true;scene.add(m)}}
+
+/* ===================== HISTOIRE : « La longère de chez Belot » ===================== */
+const oObj=(...ids)=>(e,d)=>e==='act'&&ids.includes(d.T.obj);
+const oAct=(re,who)=>(e,d)=>e==='act'&&re.test(d.a.l)&&(!who||d.c.id===who);
+const oWith=(id,actor)=>(e,d)=>e==='act'&&d.T.char&&d.T.char.id===id&&(!actor||d.c.id===actor);
+const oVois=name=>(e,d)=>e==='act'&&d.T.vn&&d.T.vn.v&&d.T.vn.v.name===name;
+const stUn=id=>({st:()=>isUn(id),w:'c:'+id});
+const stLv=n=>({st:()=>gLevel()>=n,pr:()=>[Math.min(gLevel(),n),n]});
+const stPts=n=>({st:()=>total()-(GM.story.base||0)>=n,pr:()=>[Math.max(0,Math.min(n,total()-(GM.story.base||0))),n]});
+const inNieul=()=>{const c=CH[active];return c&&c.py>207*T};
+const SPOT={cuis:[34.5,57],poules:[44,82],cactus:[44.5,51.5],portail:[22.5,40.5],van:[15,43],mairie:[7.5,148.5],maquette:[11.5,150],super:[78,111],freddy:[86,148.5],panneau:[35.5,174.5],musee:[96,161],pont:[1.5,198],tableau:[55,103],barriere:[107,206],longere:[-30,236],boite:[-4.5,217.5],charpente:[53,225],hand:[20,229],eglise_ss:[101,240],ecurie:[-47,230],remise:[-42,230],chai:[-18,223],four_b:[-42,241],laiterie:[-23,245],sejour:[-25,231],friche:[-40,245],maine:[10,201]};
+const STORY=[
+ {id:1,t:'Un matin à la Renauderie',who:'pooky',r:20,skip:()=>isUn('jp'),
+  intro:[['pooky','Ouaf ! Le soleil se lève sur la Renauderie… et tout le monde dort encore !'],['pooky','Si je trouve assez d’os dans le jardin, JP finira bien par se réveiller.']],
+  obj:[{t:'Ramasser 5 objets dans le jardin',n:5,on:e=>e==='collect',w:'item'},{t:'Réveiller JP (le débloquer)',...stUn('jp'),w:'item'}],
+  outro:[['jp','Hmm… quoi ? Qui aboie si tôt ? Ah, c’est toi Pooky. Bon, je fais le café.']]},
+ {id:2,t:'JP aux fourneaux',who:'jp',r:30,skip:()=>isUn('mae'),
+  intro:[['jp','Maé arrive aujourd’hui avec ses chevaux ! Il faut que tout soit prêt.'],['jp','Un bon repas, les poules nourries, et le gros cactus… je l’aime bien, lui.'],['pooky','Ouaf ! (Pooky espère surtout qu’il y aura du jambon.)']],
+  obj:[{t:'Cuisiner à la cuisinière',n:1,on:oObj('cuisiniere'),w:SPOT.cuis},{t:'S’occuper des poules',n:1,on:oObj('poules','poulailler'),w:SPOT.poules},{t:'S’occuper du gros cactus',n:1,on:oObj('cactus'),w:SPOT.cactus},{t:'Faire venir Maé (la débloquer)',...stUn('mae'),w:'item'}],
+  outro:[['mae','Coucou tout le monde ! J’ai garé le H1 devant. Les chevaux ont fait bon voyage !'],['jp','Ah, enfin ! Le repas est prêt… presque.']]},
+ {id:3,t:'Maé et ses chevaux',who:'mae',r:40,skip:()=>isUn('romeo')&&isUn('polo'),
+  intro:[['mae','Il faut installer Roméo dans le pré. Il adore la Renauderie !'],['pooky','Ouaf ouaf ! (Pooky suit Maé partout, évidemment.)']],
+  obj:[{t:'Faire un câlin à Pooky avec Maé',n:1,on:oWith('pooky','mae'),w:'c:pooky'},{t:'Retrouver Roméo (le débloquer)',...stUn('romeo'),w:'item'},{t:'Faire 3 choses avec les chevaux',n:3,on:(e,d)=>e==='act'&&d.T.char&&d.T.char.kind==='horse',w:'c:romeo'},{t:'Faire venir Polo (le débloquer)',...stUn('polo'),w:'item'}],
+  outro:[['mae','Roméo est content, Polo aussi. Bon, maintenant… on attend Will !']]},
+ {id:4,t:'La bande s’agrandit',who:'mae',r:50,skip:()=>isUn('will')&&isUn('euskal'),
+  intro:[['mae','Will doit arriver ce soir. Il m’a dit qu’il avait une surprise…'],['jp','Une surprise ? J’espère que ce n’est pas encore un cheval.']],
+  obj:[{t:'Faire venir Will (le débloquer)',...stUn('will'),w:'item'},{t:'Faire sortir les chevaux du pré',n:1,on:(e,d)=>e==='act'&&!!d.a.out,w:SPOT.portail},{t:'Partir en balade avec le van',n:1,on:(e,d)=>e==='trip'&&CH.some(h=>h.inVan),w:SPOT.van},{t:'Faire venir Euskal (le débloquer)',...stUn('euskal'),w:'item'}],
+  outro:[['jp','… c’était un cheval.'],['will','Ce n’était pas ça, la surprise ! La vraie surprise, je vous la montre demain.']]},
+ {id:5,t:'La grande nouvelle',who:'will',r:60,
+  intro:[['will','Regardez cette annonce : une longère à vendre à Nieul-le-Virouil, au 15 chemin de chez Belot !'],['mae','Une longère en pierre, avec un chai, un four à pain, une laiterie et une écurie pour les chevaux…'],['jp','Une ruine, oui ! Je vais encore devoir vous prêter mes outils, moi.'],['will','Il faut en parler à toute la famille. Et calmer JP.']],
+  obj:[{t:'Annoncer la nouvelle avec Will (3 interactions sympas)',n:3,on:(e,d)=>e==='act'&&d.c.id==='will'&&d.pa>0&&!!d.T.char,w:'c:jp'},{t:'Offrir un cadeau qui fait plaisir à JP',n:1,on:(e,d)=>e==='gift'&&d.v>0&&d.o&&d.o.id==='jp',w:'c:jp'},{t:'Faire 15 interactions sympas en famille',n:15,on:(e,d)=>e==='act'&&d.pa>0},{t:'Réussir un défi',n:1,on:e=>e==='mini'}],
+  outro:[['jp','Bon… d’accord. Mais c’est moi qui fais le barbecue à la crémaillère.'],['mae','Marché conclu ! Direction le bourg pour se renseigner.']]},
+ {id:6,t:'Le bourg de Clion',who:'mae',r:70,
+  intro:[['mae','À la mairie, ils sauront nous dire comment acheter une maison.'],['will','Et on en profite pour faire les courses. Freddy a sûrement de quoi fêter ça… s’il finit de parler un jour.']],
+  obj:[{t:'Se renseigner au bureau du maire',n:1,on:oObj('bureau_maire'),w:SPOT.mairie},{t:'Regarder la maquette du village',n:1,on:oObj('maquette'),w:SPOT.maquette},{t:'Faire 2 achats au supermarché',n:2,on:(e,d)=>e==='act'&&d.a.gx==='buy',w:SPOT.super},{t:'Passer chez Freddy le boucher',n:1,on:oObj('etal'),w:SPOT.freddy},{t:'Lire le panneau de Clion-sur-Seugne',n:1,on:oObj('panneau_c'),w:SPOT.panneau}],
+  outro:[['will','Le maire dit qu’il faut un apport… autrement dit, des économies.'],['mae','On va monter une cagnotte. Tout le monde va s’y mettre !']]},
+ {id:7,t:'La cagnotte de la famille',who:'will',r:80,
+  intro:[['will','Chaque point gagné par la famille va dans la cagnotte de la longère.'],['jp','Si on vendait le cactus ?'],['mae','JP ! Non.']],
+  obj:[{t:'Remplir la cagnotte : 500 points',...stPts(500)},{t:'Satisfaire 3 demandes de la famille',n:3,on:e=>e==='demand'},{t:'Réussir 2 défis',n:2,on:e=>e==='mini'},{t:'Faire venir Heliana (la débloquer)',...stUn('heliana'),w:'item'}],
+  outro:[['heliana','J’ai vu ça sur mon téléphone : vous allez acheter une maison ?! Je veux ma chambre !']]},
+ {id:8,t:'Pierres et eau',who:'heliana',r:90,
+  intro:[['will','Clion, c’est « village de pierres et d’eau ». Pour retaper une longère, il faut comprendre le pays.'],['heliana','Ok, on fait la visite… mais je filme tout pour mes stories.']],
+  obj:[{t:'Découvrir 5 monuments (lire leurs panneaux)',n:5,on:e=>e==='patri'},{t:'Visiter le musée rural',n:1,on:oObj('outils'),w:SPOT.musee},{t:'Pêcher 2 poissons',n:2,on:e=>e==='fish',w:SPOT.maine},{t:'Traverser le pont des ânes',n:1,on:oObj('pont'),w:SPOT.pont},{t:'Faire venir Eva (la débloquer)',...stUn('eva'),w:'item'}],
+  outro:[['eva','Moi j’ai couru jusqu’au pont des ânes. Quatre minutes douze. Record !']]},
+ {id:9,t:'Le diplôme de Maé',who:'mae',r:120,
+  intro:[['mae','Pour avoir le droit de garder les chevaux là-bas et cultiver le terrain, il me faut mon diplôme d’agricultrice.'],['jp','Révise bien. Moi j’ai eu mon certificat d’études en 1962, sans réviser.'],['will','Personne ne te croit, JP.']],
+  obj:[{t:'Réviser ses cours avec Maé (4 fois)',n:4,on:oAct(/Réviser/,'mae'),w:'c:mae'},{t:'Faire une balade à cheval',n:1,on:e=>e==='ride'},{t:'Remplir la cagnotte : 800 points',...stPts(800)},{t:'Passer l’examen d’agricultrice (au tableau de l’école, avec Maé)',st:()=>!!GM.story.exam,w:SPOT.tableau}],
+  outro:[['mae','J’AI MON DIPLÔME !!!'],['jp','Bravo ma grande. Je le savais. Bon, qui fait la vaisselle ?']]},
+ {id:10,t:'Cap sur Nieul-le-Virouil',who:'mae',r:120,
+  intro:[['will','Le vendeur nous attend à Nieul pour la visite. Mais la route est longue…'],['mae','Il faudra que la Renauderie soit bien installée avant de partir.']],
+  obj:[{t:'Faire venir Lily (la débloquer)',...stUn('lily'),w:'item'},{t:'Atteindre le niveau 9 de la Renauderie',...stLv(9)},{t:'Se rendre à Nieul-le-Virouil',st:inNieul,w:SPOT.barriere},{t:'Trouver la boîte aux lettres du 15 chemin de chez Belot',n:1,on:oObj('maison_wm'),w:SPOT.boite}],
+  outro:[['lily','Oh… c’est… très « dans son jus ». On boit un thé d’abord ?'],['will','Il y a du travail, mais regardez ces murs en pierre ! Et ce chai !']]},
+ {id:11,t:'Les voisins de Nieul',who:'will',r:130,
+  intro:[['will','Si on vit ici, il faut connaître les voisins. On dit que Claude est le meilleur charpentier du coin.'],['mae','Et ils ont un berger allemand, Rooky. Pooky va devoir partager…']],
+  obj:[{t:'Rencontrer Claude à l’atelier de charpente',n:1,on:oObj('charpente'),w:SPOT.charpente},{t:'Jouer avec Rooky',n:1,on:oVois('Rooky')},{t:'Passer au terrain de hand de Coline',n:1,on:oObj('hand'),w:SPOT.hand},{t:'Admirer l’église Saint-Séverin',n:1,on:oObj('eglise_ss'),w:SPOT.eglise_ss},{t:'Faire venir Kélian (le débloquer)',...stUn('kelian'),w:'item'}],
+  outro:[['kelian','Salut ! J’ai deux heures avant de repartir faire du tracking aux courses. Je peux aider ?']]},
+ {id:12,t:'Le compromis de vente',who:'will',r:150,
+  intro:[['will','On a fait une offre ! Le vendeur est d’accord… s’il voit qu’on est sérieux.'],['mae','Il nous faut la cagnotte complète et un vrai projet de travaux.']],
+  obj:[{t:'Remplir la cagnotte : 1 200 points',...stPts(1200)},{t:'Imaginer les travaux à la longère (3 fois)',n:3,on:oAct(/Imaginer les travaux/),w:SPOT.sejour},{t:'Retourner voir le maire',n:1,on:oObj('bureau_maire'),w:SPOT.mairie},{t:'Atteindre le niveau 10',...stLv(10)}],
+  outro:[['will','C’EST SIGNÉ ! La longère est à nous !'],['jp','Félicitations. Je vous prête ma brouette. Pas mon atelier.'],['mae','Premier chantier : la cour, envahie de ronces !']]},
+ {id:13,t:'Chantier n°1 : la cour en friche',who:'mae',r:150,
+  intro:[['mae','Des ronces partout, des pierres tombées des murs… On commence par dégager la cour.'],['pooky','Ouaf ! (Pooky creuse. C’est son métier.)']],
+  obj:[{t:'Débroussailler les ronces (6 fois)',n:6,on:oAct(/Débroussailler/),w:SPOT.friche},{t:'Ramasser les pierres tombées (4 fois)',n:4,on:oAct(/Ramasser des pierres/),w:SPOT.friche},{t:'Creuser sous les ronces avec un chien',n:2,on:oAct(/Creuser sous les ronces/),w:SPOT.friche},{t:'Remplir la cagnotte : 600 points',...stPts(600)}],
+  reno:'cour',outro:[['mae','La cour est propre ! On voit enfin le four à pain et la laiterie.']]},
+ {id:14,t:'Chantier n°2 : l’écurie et la remise',who:'mae',r:160,
+  intro:[['mae','Roméo et Euskal vont vivre ici. L’écurie doit être parfaite.'],['will','Et moi j’installe mon atelier dans la remise.']],
+  obj:[{t:'Démonter les vieilles planches (3 fois)',n:3,on:oAct(/Démonter les planches/),w:SPOT.ecurie},{t:'Ranger le foin dans l’écurie (2 fois)',n:2,on:oAct(/Ranger le foin/),w:SPOT.ecurie},{t:'Préparer les boxes avec Maé',n:1,on:oAct(/Préparer les boxes/,'mae'),w:SPOT.ecurie},{t:'Bricoler à l’établi de la remise (3 fois)',n:3,on:oAct(/Bricoler à l’établi/),w:SPOT.remise},{t:'Atteindre le niveau 11',...stLv(11)}],
+  reno:'ecurie',outro:[['mae','Écurie terminée ! Les chevaux vont adorer.']]},
+ {id:15,t:'Chantier n°3 : la toiture du chai',who:'will',r:180,
+  intro:[['will','Le toit du chai fuit. Il est bâché depuis des années !'],['mae','Claude peut nous prêter son télescopique de 25 mètres.']],
+  obj:[{t:'Conduire le télescopique de Claude',n:1,on:(e,d)=>e==='drive'&&d.type==='tele25',w:SPOT.charpente},{t:'Réparer la toiture du chai (4 fois)',n:4,on:oAct(/Réparer la toiture/),w:SPOT.chai},{t:'Rouler les barriques (3 fois)',n:3,on:oAct(/Rouler une barrique/),w:SPOT.chai},{t:'Remplir la cagnotte : 1 000 points',...stPts(1000)}],
+  reno:'chai',outro:[['will','Plus une goutte ne passe. Le chai est sauvé !'],['jp','Il faudra goûter le vin. Pour vérifier. C’est important.']]},
+ {id:16,t:'Chantier n°4 : le four et la laiterie',who:'mae',r:190,
+  intro:[['mae','Le four à pain marchait encore il y a 50 ans. On va le rallumer !'],['jp','Ça, c’est mon rayon.']],
+  obj:[{t:'Dégager la laiterie (3 fois)',n:3,on:oAct(/Démonter les planches|Nettoyer la laiterie/),w:SPOT.laiterie},{t:'Cuire une fournée au four à pain (2 fois)',n:2,on:(e,d)=>e==='act'&&/Cuire une fournée|Allumer le four/.test(d.a.l)&&d.T.obj==='four_b',w:SPOT.four_b},{t:'Faire du beurre dans la laiterie (2 fois)',n:2,on:oAct(/Faire du beurre/),w:SPOT.laiterie},{t:'Cueillir 5 champignons dans la forêt',n:5,on:e=>e==='champi'},{t:'Atteindre le niveau 12',...stLv(12)}],
+  reno:'four',outro:[['jp','Du pain de campagne cuit au feu de bois. Je pourrais pleurer.']]},
+ {id:17,t:'Chantier n°5 : le séjour',who:'will',r:200,
+  intro:[['will','Dernière pièce : le séjour, avec sa grande cheminée.'],['lily','Je m’occupe de la déco. Et du thé.']],
+  obj:[{t:'Nettoyer le séjour (3 fois)',n:3,on:oAct(/Nettoyer le séjour/),w:SPOT.sejour},{t:'Faire une flambée dans la cheminée',n:1,on:oAct(/Faire une flambée/),w:SPOT.sejour},{t:'Se poser au coin du feu (4 fois)',n:4,on:oAct(/Se poser au coin du feu/),w:SPOT.sejour},{t:'Monter à la mezzanine',n:1,on:oAct(/Monter à la mezzanine/),w:[-31,230]},{t:'Remplir la cagnotte : 1 500 points',...stPts(1500)}],
+  reno:'sejour',outro:[['mae','C’est… notre maison. Pour de vrai.'],['will','Il ne reste qu’une chose à faire : la crémaillère !']]},
+ {id:18,t:'La crémaillère',who:'mae',r:300,
+  intro:[['mae','On invite tout le monde : la famille, les voisins de Nieul, Freddy, Michel, Celyan, Bernard…'],['jp','Je m’occupe du barbecue. C’était le marché.'],['kelian','Je finis mon tracking à 19 h, gardez-moi une part !']],
+  obj:[{t:'Préparer le repas : JP cuisine (2 fois)',n:2,on:(e,d)=>e==='act'&&d.c.id==='jp'&&/Cuisiner|Barbecue|barbecue|Poêlée/.test(d.a.l)},{t:'Offrir 3 cadeaux pour la fête',n:3,on:(e,d)=>e==='gift'&&d.v>0},{t:'Atteindre le niveau 13',...stLv(13)},{t:'Lancer la crémaillère à la longère',n:1,on:oAct(/Lancer la crémaillère/),w:SPOT.longere}],
+  outro:[['will','Merci à tous. Sans vous, la longère serait encore une ruine.'],['jp','Bon, maintenant que c’est fini… vous m’aidez à repeindre mon atelier ?'],['mae','JP !!!'],['pooky','Ouaf ! (Fin… pour l’instant !)']]}
+];
+/* --- état --- */
+function stInit(){if(!GM.story)GM.story={ch:0,p:[],seen:0,base:total(),reno:{},exam:0};const S=GM.story;S.reno=S.reno||{};
+ if(S.ch===0&&(GM.xp>0||total()>40)){let k=0;while(k<STORY.length&&STORY[k].skip&&STORY[k].skip())k++;if(k>0){S.ch=k;S.seen=k-1;S.p=[];S.base=total();setTimeout(()=>toast('Histoire : tu reprends au chapitre '+(k+1)+' — « '+STORY[k].t+' » (menu ☰ › Histoire)',5200),9000)}}
+ renoApply()}
+const stCur=()=>GM.story&&STORY[GM.story.ch];
+function objDone(o,i){const S=GM.story;if(o.st)return o.st();return (S.p[i]||0)>=o.n}
+function storyEv(e,d){if(!gReady||!GM.story)return;const C=stCur();if(!C)return;let ch=false;C.obj.forEach((o,i)=>{if(o.on&&!objDone(o,i)){let ok=false;try{ok=o.on(e,d||{})}catch(_){}if(ok){GM.story.p[i]=(GM.story.p[i]||0)+1;ch=true;if(objDone(o,i)){toast('📖 Objectif réussi : '+o.t,2600);try{sfx('ding')}catch(_){}}}}});if(ch){stHud();storyCheck()}}
+let stLast=0;function storyTick(){if(!gReady||!GM.story)return;const C=stCur();if(!C)return;if(GM.story.seen<=GM.story.ch&&!stBusy()){GM.story.seen=GM.story.ch+1;GM.story.base=total();stScene(C.intro,'Chapitre '+C.id+' — '+C.t)}stHud();storyCheck()}
+function storyCheck(){const C=stCur();if(!C||stOpen)return;if(!C.obj.every(objDone))return;const S=GM.story;const c=CH[active];c.pts+=C.r;try{sfx('fanfare')}catch(_){}float(c.px,c.py,'📖 Chapitre terminé ! +'+C.r,'#ffd25a',2);if(C.reno){S.reno[C.reno]=1;renoApply()}
+ for(let k=0;k<26;k++)parts.push({x:c.px*S_+(Math.random()-.5)*2,y:1.5+Math.random(),z:c.py*S_+(Math.random()-.5)*2,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,vz:(Math.random()-.5)*3,t:1.4,col:C3_(['#ffd25a','#ff6fa0','#5cc86a','#4b9bd6'][k%4])});
+ S.ch++;S.p=[];S.base=total();const nx=STORY[S.ch];stScene(C.outro||[],'Fin du chapitre '+C.id,()=>{if(!nx)stFinale()});try{save()}catch(_){} }
+const S_=S,C3_=c=>new THREE.Color(c);
+/* --- scène de dialogue --- */
+let stOpen=false;const stBusy=()=>stOpen||document.body.classList.contains('intro')||['ovIntro','ovName','ovG','coach'].some(id=>{const e=$(id);return e&&e.classList.contains('show')});
+const NPCF={claude:'🪚',coline:'🤾',thomas:'🚜',carine:'🏡',rooky:'🐕'};
+function stScene(lines,title,done){if(!lines||!lines.length){done&&done();return}stOpen=true;const ov=$('ovStory');let k=0;
+ const show=()=>{const[w,tx]=lines[k];const c=byId(w);$('stTitle').textContent=title;$('stName').textContent=c?c.name:w;$('stText').textContent=tx;const pc=$('stPic'),g=pc.getContext('2d');g.clearRect(0,0,pc.width,pc.height);g.fillStyle=c&&c.bg||'#ffd25a';g.beginPath();g.arc(32,32,31,0,7);g.fill();
+  const src=c&&document.querySelector('#slot'+CH.indexOf(c)+' canvas');if(src){try{g.drawImage(src,4,4,56,56)}catch(_){}}else{g.font='34px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(NPCF[w]||'🙂',32,34)}
+  $('stNext').textContent=k<lines.length-1?'Suite ›':'OK !';try{sfx('pop')}catch(_){}};
+ $('stNext').onclick=()=>{k++;if(k>=lines.length){ov.classList.remove('show');stOpen=false;stHud();done&&done();setTimeout(storyCheck,300)}else show()};ov.classList.add('show');show()}
+/* --- bandeau d'objectif + journal --- */
+function stNextObj(){const C=stCur();if(!C)return null;for(let i=0;i<C.obj.length;i++)if(!objDone(C.obj[i],i))return[C.obj[i],i];return null}
+function objTxt(o,i){if(o.st){const p=o.pr&&o.pr();return o.t+(p?` (${p[0]}/${p[1]})`:'')}return o.t+(o.n>1?` (${Math.min(o.n,GM.story.p[i]||0)}/${o.n})`:'')}
+function stHud(){const el=$('stChip');if(!el||!GM.story)return;const C=stCur();if(!C){el.textContent='📖 Histoire terminée — bravo !';return}const x=stNextObj();el.textContent='📖 '+(x?objTxt(x[0],x[1]):'Chapitre terminé !')}
+function stJournal(){const ov=$('ovStory');const S=GM.story;let h='';STORY.forEach((C,k)=>{if(k>S.ch)return;h+=`<div class="stCh${k===S.ch?' cur':''}"><b>${k<S.ch?'✅':'📖'} Chapitre ${C.id} — ${C.t}</b>`;if(k===S.ch)h+='<ul>'+C.obj.map((o,i)=>`<li class="${objDone(o,i)?'ok':''}">${objDone(o,i)?'✔':'○'} ${objTxt(o,i)}</li>`).join('')+'</ul>';h+='</div>'});
+ if(S.ch<STORY.length)h+=`<div class="stCh"><b>🔒 Encore ${STORY.length-S.ch-1} chapitre(s) à découvrir…</b></div>`;$('stJ').innerHTML=h;$('stTitle').textContent='Histoire : la longère de chez Belot';$('stName').textContent='';$('stText').textContent='';$('stPic').style.display='none';$('stJ').style.display='block';$('stNext').textContent='Fermer';stOpen=true;ov.classList.add('show');
+ $('stNext').onclick=()=>{ov.classList.remove('show');$('stPic').style.display='';$('stJ').style.display='none';stOpen=false}}
+/* --- flèche vers l'objectif --- */
+function stTarget(){const x=stNextObj();if(!x)return null;const w=x[0].w;if(!w)return null;if(Array.isArray(w))return w;if(w==='item'){const a=CH[active];let b=null,bd=1e9;for(const it of items){if(it.hidden||it.type!==a.item)continue;const d=Math.hypot(it.x-a.px,it.y-a.py);if(d<bd){bd=d;b=it}}return b?[b.x/T,b.y/T]:null}if(w.startsWith('c:')){const c=byId(w.slice(2));return c&&c.unlocked&&c!==CH[active]?[c.px/T,c.py/T]:null}return null}
+function stDraw(u){if(!GM.story||stOpen)return;const tg=stTarget();if(!tg)return;const a=CH[active];if(Math.hypot(tg[0]-a.px/T,tg[1]-a.py/T)<2.2)return;const t=performance.now()/1000;const[x,y,ok]=scr(tg[0]*S,1.2,tg[1]*S);const W=ov.width,H=ov.height,m=46*u/4;
+ oc.save();if(ok&&x>m&&x<W-m&&y>m*2&&y<H-m*2){const yy=y-u*6+Math.sin(t*5)*u*1.2;oc.fillStyle='#ffd25a';oc.strokeStyle='#20170f';oc.lineWidth=Math.max(1.5,u*.5);oc.beginPath();oc.moveTo(x,yy+u*3);oc.lineTo(x-u*2.6,yy-u*.6);oc.lineTo(x+u*2.6,yy-u*.6);oc.closePath();oc.fill();oc.stroke()}
+ else{const[px,py]=scr(a.px*S,1,a.py*S);let dx=x-px,dy=y-py;if(!ok){dx=-dx;dy=-dy}const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const R=Math.min(W,H)*.36;const cx=W/2+dx*R,cy=H/2+dy*R,ang=Math.atan2(dy,dx);oc.translate(cx,cy);oc.rotate(ang);oc.fillStyle='rgba(255,210,90,.95)';oc.strokeStyle='#20170f';oc.lineWidth=Math.max(1.5,u*.5);oc.beginPath();oc.moveTo(u*3.4+Math.sin(t*6)*u*.5,0);oc.lineTo(-u*1.6,-u*2.2);oc.lineTo(-u*.6,0);oc.lineTo(-u*1.6,u*2.2);oc.closePath();oc.fill();oc.stroke()}oc.restore()}
+/* --- examen d'agricultrice --- */
+const EXAMQ=[['Combien d’estomacs (poches) a une vache ?',['4','2','1'],0],['À quoi sert surtout le colza ?',['À faire de l’huile','À faire du pain','À nourrir les poules uniquement'],0],['Quelle céréale donne la farine du pain ?',['Le blé','Le colza','Le tournesol'],0],['Le foin, c’est…',['De l’herbe séchée','De la paille de colza','Des feuilles de vigne'],0],['Le petit de la chèvre s’appelle…',['Le chevreau','Le poulain','L’agneau'],0],['Combien de mètres carrés dans un hectare ?',['10 000','1 000','100 000'],0],['Une jument porte son poulain pendant environ…',['11 mois','4 mois','2 ans'],0],['Changer de culture d’une année sur l’autre sur une parcelle, c’est…',['La rotation des cultures','Le labour','L’ensilage'],0],['Les abeilles sont très utiles pour…',['La pollinisation','Le labour','Le désherbage'],0],['La vigne donne…',['Le raisin','Les pommes','Les noix'],0]];
+function stExam(){const qs=EXAMQ.slice().sort(()=>Math.random()-.5).slice(0,5);let k=0,good=0;const ov=$('ovStory');$('stPic').style.display='none';$('stJ').style.display='block';stOpen=true;ov.classList.add('show');$('stNext').style.display='none';
+ const show=()=>{if(k>=qs.length){const ok=good>=4;$('stJ').innerHTML=`<p style="font-size:18px;font-weight:800">${ok?'🎓 Reçue ! ':'😬 Raté… '}${good}/5</p><p>${ok?'Maé est officiellement agricultrice !':'Il faut 4 bonnes réponses. Maé peut réviser et retenter sa chance.'}</p>`;if(ok){GM.story.exam=1;try{sfx('fanfare')}catch(_){}}else try{sfx('bad')}catch(_){}$('stNext').style.display='';$('stNext').textContent='OK';$('stNext').onclick=()=>{ov.classList.remove('show');$('stPic').style.display='';$('stJ').style.display='none';stOpen=false;storyCheck()};return}
+  const[q,ans,ci]=qs[k];const order=[0,1,2].sort(()=>Math.random()-.5);$('stTitle').textContent='Examen d’agricultrice — question '+(k+1)+'/5';$('stName').textContent='';$('stText').textContent='';$('stJ').innerHTML=`<p style="font-weight:800;font-size:16px">${q}</p>`+order.map(j=>`<button class="stAns" data-j="${j}">${ans[j]}</button>`).join('');
+  $('stJ').querySelectorAll('.stAns').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===ci){good++;b.style.background='#5cc86a';sfx('coin')}else{b.style.background='#ff8a7a';sfx('bad')}setTimeout(()=>{k++;show()},650)})};show()}
+/* --- la longère en ruine, puis rénovée --- */
+const RENO={};
+{const S3=(g,w,hh,d,c,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(BOX,lam({color:c}));m.scale.set(w,hh,d);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;m.castShadow=true;g.add(m);return m};
+ const G=k=>{const g=new THREE.Group();scene.add(g);RENO[k]=g;return g};let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const bush=(g,x,z,s)=>{for(let i=0;i<3;i++)S3(g,(.7+rnd()*.5)*s,(.45+rnd()*.4)*s,(.7+rnd()*.5)*s,['#2f5a24','#3a6b2a','#28501f'][i],x+(rnd()-.5)*.6,.25*s+i*.12,z+(rnd()-.5)*.6);if(rnd()<.5)S3(g,.1,.1,.1,'#5a2a6a',x+.2,.6*s,z+.3)};
+ const stones=(g,x,z)=>{for(let i=0;i<4;i++)S3(g,.3+rnd()*.3,.2+rnd()*.2,.3+rnd()*.25,['#a8957a','#9a8a70','#b8a888'][i%3],x+(rnd()-.5)*1.2,.12,z+(rnd()-.5)*1.2,0,rnd()*3,0)};
+ const g1=G('cour');for(let i=0;i<70;i++){let x=-64+rnd()*68,z=211+rnd()*40;if(x>-51&&x<-7&&z>218&&z<235)continue;if(x>-46&&x<-36&&z>237&&z<245)continue;if(x>-28&&x<-19&&z>236&&z<255)continue;if(Math.abs(x+5.5)<1.6&&z<237)continue;if(z>213&&z<216.5)continue;if(x>-63&&x<-54&&z>217&&z<225)continue;bush(g1,x,z,.8+rnd()*.8)}
+ for(let i=0;i<14;i++)stones(g1,-50+rnd()*44,234.4+rnd()*1.6);
+ S3(g1,.12,1.6,.12,'#6b4423',-3.6,.8,216.2);S3(g1,1.6,.7,.08,'#f2e6c8',-3.6,1.6,216.15);S3(g1,1.5,.18,.09,'#c0392b',-3.6,1.8,216.1);
+ const g2=G('ecurie');for(const[x,w]of[[-46.5,2],[-42,1]])for(const y of[.4,.8])S3(g2,w+.2,.12,.08,'#6b4a2a',x,y,233.95,0,0,(rnd()-.5)*.4);stones(g2,-47,228.5);stones(g2,-42,231);bush(g2,-48.6,232,.6);
+ const g3=G('chai');{const m=S3(g3,21.5,.05,4.6,'#2f6db5',-18,3.02,221.1,-.335);m.material.transparent=true}for(const x of[-25,-17,-11])S3(g3,1.2,.04,.8,'#3a2a1e',x,3.1,225.2,.335);
+ const g4=G('four');S3(g4,1.2,.12,.08,'#6b4a2a',-45.05,.7,240,0,Math.PI/2,.3);for(const z of[240,245,250])S3(g4,.08,.12,1.1,'#6b4a2a',-27.05,.7,z,.3);stones(g4,-23,246);stones(g4,-42,240.5);bush(g4,-21.8,251,.5);
+ const g5=G('sejour');stones(g5,-25,231);S3(g5,2.2,.06,1,'#ddd8cc',-25.5,.58,231.8);for(let i=0;i<4;i++)S3(g5,.02,.5,.5,'#e8e8e8',-22.9,1.1,227.5+i*.4,0,0,.6)}
+function renoApply(){const R=(GM.story&&GM.story.reno)||{};for(const k in RENO)RENO[k].visible=!R[k]}
+/* actions du chantier */
+const stAt=id=>()=>!!GM.story&&STORY[GM.story.ch]&&STORY[GM.story.ch].id===id;
+OBJS.push({id:'friche',n:'le terrain en friche',r:[-66,210,5,252]});
+ACTS.push(
+ {l:'Débroussailler les ronces',a:ak('human'),t:O('friche'),cond:stAt(13),p:[5,0],m:[2],an:'arms',s:'{a} arrache les ronces. Aïe, ça pique !'},
+ {l:'Ramasser des pierres',a:ak('human'),t:O('friche'),cond:stAt(13),p:[4,0],m:[2],an:'arms',s:'{a} ramasse les pierres tombées des vieux murs.'},
+ {l:'Creuser sous les ronces',a:ak('dog'),t:O('friche'),cond:stAt(13),p:[4,0],m:[10],an:'dig',s:'{a} creuse sous les ronces… et trouve un vieux fer à cheval !'},
+ {l:'Démonter les planches',a:ak('human'),t:O('ecurie_b','remise_b','laiterie_b'),cond:()=>stAt(14)()||stAt(16)(),p:[5,0],m:[2],an:'arms',s:'{a} démonte les vieilles planches clouées.'},
+ {l:'Nettoyer la laiterie',a:ak('human'),t:O('laiterie_b'),cond:stAt(16),p:[4,0],m:[2],an:'arms',s:'{a} nettoie la vieille laiterie.'},
+ {l:'Réparer la toiture du chai',a:ak('human'),t:O('chai_b'),cond:stAt(15),p:[6,0],m:[2],an:'arms',s:'{a} remet les tuiles du chai en place, une par une.'},
+ {l:'Nettoyer le séjour',a:ak('human'),t:O('sejour_b','chem_b'),cond:stAt(17),p:[4,0],m:[2],an:'arms',s:'{a} dépoussière le séjour et chasse les toiles d’araignée.'},
+ {l:'Lancer la crémaillère !',a:ak('human'),t:O('sejour_b','espace_b','maison_wm','friche'),cond:()=>stAt(18)()&&STORY[GM.story.ch].obj.slice(0,3).every(objDone),p:[20,0],m:[25],an:'arms',gx:'party',s:'{a} lance la crémaillère ! Tout le monde trinque à la longère !'},
+ {l:'Passer l’examen d’agricultrice',a:aid('mae'),t:O('tableau'),cond:()=>stAt(9)()&&!GM.story.exam,p:[0,0],m:[0],an:'head',gx:'exam',s:'Maé s’installe pour l’examen…'});
+function stFinale(){const c=CH[active];toast('🎉 Fin de l’histoire « La longère de chez Belot » ! Tu peux continuer à jouer librement.',6000);for(let k=0;k<60;k++)parts.push({x:c.px*S+(Math.random()-.5)*4,y:1+Math.random()*2,z:c.py*S+(Math.random()-.5)*4,vx:(Math.random()-.5)*5,vy:3+Math.random()*4,vz:(Math.random()-.5)*5,t:2,col:new THREE.Color(['#ffd25a','#ff6fa0','#5cc86a','#4b9bd6','#b07cff'][k%5])});try{sfx('cheer')}catch(_){}}
+
+ACTS.forEach((a,i)=>{if(!a.id)a.id='s'+i});
+{const _g=gEv;gEv=function(e,d){_g(e,d);try{if(e==='act'&&d&&d.a){if(d.a.gx==='exam')setTimeout(stExam,1300);if(d.a.gx==='party')stParty()}storyEv(e,d)}catch(_){}}}
+function stParty(){let k=0;for(const c of CH){if(!c.unlocked||c.inVan||c.inCar||c===CH[active])continue;const a=k++*0.55;const p=[-28+Math.cos(a)*(4+k*.3),235+Math.sin(a)*1.2];if(canAt(p[0]*T,p[1]*T,c.kind)){c.px=p[0]*T;c.py=p[1]*T;c.path=null;c.anim=null;c.mood=Math.min(100,c.mood+30)}}
+ const c=CH[active];for(let k=0;k<80;k++)parts.push({x:-28+(Math.random()-.5)*14,y:2+Math.random()*4,z:234+(Math.random()-.5)*6,vx:(Math.random()-.5)*4,vy:2+Math.random()*5,vz:(Math.random()-.5)*4,t:2.2,col:new THREE.Color(['#ffd25a','#ff6fa0','#5cc86a','#4b9bd6','#b07cff'][k%5])});try{sfx('cheer');setTimeout(()=>sfx('fanfare'),700)}catch(_){}
+ const L=['Santé !','À la longère !','Vive Maé et Will !','Hourra !','Tchin !','Ouaf !'];CH.filter(c=>c.unlocked&&!c.inVan).forEach((c,i)=>setTimeout(()=>float(c.px,c.py,L[i%L.length],'#fffbea',hgt(c)+.4),400+i*350))}
 
 OBJS.push({id:'etal',n:'l’étal de Freddy',r:[82,147.4,90,148.4]},{id:'ticket',n:'le distributeur de tickets',r:[82,145,82.9,145.9]});
 bxs(.35,.5,.3,'#c0392b',82.4,1.0,145.2);sign3d('BOUCHERIE FREDDY',87,2.2,143.4,3.6,'#8a1f1f');fadeGroup([[80.9,1.3,143.9,93.1,1.42,153.1,'#8a2a2a']],[81,144,93,153]);
@@ -2600,7 +2762,7 @@ function draw(now,dt){const c=CH[active];const t=now/1000;
  CH.forEach((o,i)=>{if(!o.unlocked)return;if(o.heart>0){const[x,y,ok]=scr(o.px*S,hgt(o)+.25+((now/600)%1)*.5,o.py*S);if(ok)heart(x+u*4,y,u)}else if(o.mood<25&&i!==active){const[x,y,ok]=scr(o.px*S,hgt(o)-.1,o.py*S);if(ok){oc.fillStyle='#6fa8ff';oc.fillRect(x+u*3,y+((now/60)%8)*u*.5,u,u*2)}}});gDraw(u)}
 function heart(x,y,u){oc.fillStyle='#20170f';oc.fillRect(x-u*.5,y-u*.5,u*6,u*5);oc.fillStyle='#ff5a8a';oc.fillRect(x,y,u*2,u*2);oc.fillRect(x+u*3,y,u*2,u*2);oc.fillRect(x,y+u,u*5,u*2);oc.fillRect(x+u,y+u*3,u*3,u)}
 
-rollQuests();GM.up.forEach(buildUp);gReady=true;updStar();xpUpdate();updZones();updateFlair();hudSlow();$('score').onclick=()=>{sfx('click');openG('n')};if(!GM.hudTip){GM.hudTip=1;{const f=()=>{if($('ovIntro').classList.contains('show')||$('ovName').classList.contains('show')||$('coach').classList.contains('show'))return setTimeout(f,4000);toast('En haut à droite : le niveau de la Renauderie.\nTous les points de la famille le font monter et débloquent des lieux. Touche-le pour voir ce qui arrive.',5200)};setTimeout(f,12000)}}
+rollQuests();GM.up.forEach(buildUp);gReady=true;try{stInit()}catch(e){console.error(e)}updStar();xpUpdate();updZones();updateFlair();hudSlow();$('score').onclick=()=>{sfx('click');openG('n')};if(!GM.hudTip){GM.hudTip=1;{const f=()=>{if($('ovIntro').classList.contains('show')||$('ovName').classList.contains('show')||$('coach').classList.contains('show'))return setTimeout(f,4000);toast('En haut à droite : le niveau de la Renauderie.\nTous les points de la famille le font monter et débloquent des lieux. Touche-le pour voir ce qui arrive.',5200)};setTimeout(f,12000)}}
 refill();refill();hudSlow();requestAnimationFrame(frame);
 addEventListener('visibilitychange',()=>{if(document.hidden){save();pushRemoteSave()}});
 }
