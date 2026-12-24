@@ -575,7 +575,7 @@ const outer=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=1
  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(9,9);t.anisotropy=renderer.capabilities.getMaxAnisotropy();const m=new THREE.Mesh(new THREE.PlaneGeometry(2700,2700),lam({map:t}));m.rotation.x=-Math.PI/2;m.position.set((MW+MINX)/2,-.4,MH/2);m.receiveShadow=true;scene.add(m);
  /* bosquets en 3D juste autour de la carte */const N=900,im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),lam({color:'#ffffff'}),N);const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),SC=new THREE.Vector3(),C3=new THREE.Color();let n=0;
  for(let c=0;c<90&&n<N-10;c++){let x,z;do{x=MINX-90+r()*(HW+180);z=-90+r()*(MH+180)}while(x>MINX-4&&x<MW+4&&z>-4&&z<MH+4);const k=5+Math.floor(r()*8);for(let j=0;j<k&&n<N;j++){const s=1.8+r()*1.6;M4.compose(V.set(x+(r()-.5)*9,s*.6,z+(r()-.5)*9),Q,SC.set(s,s*1.2,s));im.setMatrixAt(n,M4);im.setColorAt(n,C3.set(['#2f6b2c','#3a7a33','#447f36','#285c25'][j%4]));n++}}
- im.count=n;im.castShadow=true;scene.add(im);return m})();
+ im.count=n;im.castShadow=false;scene.add(im);return m})();
 const road=new THREE.Mesh(new THREE.PlaneGeometry(400,3),lam({color:'#5d6066'}));road.rotation.x=-Math.PI/2;road.position.set((MW+MINX)/2,-.01,43.5);road.visible=false;scene.add(road);
 
 /* boîtes instanciées */
@@ -961,12 +961,12 @@ function tapPick(cx,cy){try{const R=ov.getBoundingClientRect(),kx=ov.width/R.wid
 function zMax(){const tv=Math.tan(cam.fov*Math.PI/360),asp=cam.aspect||.5,tanH=tv*asp,base=Math.max(13,Math.min(34,6.5/tanH)),need=Math.max((MH+12)/(2*tv),(MW-MINX+12)/(2*tanH))*1.08;return Math.max(14,need/base)}
 function setZoom(z){zoom=Math.max(.3,Math.min(zMax(),z));try{localStorage.setItem('b17zoom',zoom)}catch(e){}}
 const pd2=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
-ov.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});ov.setPointerCapture(e.pointerId);
+ov.addEventListener('pointerdown',e=>{if(e.isPrimary||e.pointerType==='mouse'){ptrs.clear();pinch=null}{const now=performance.now();for(const[k,v]of ptrs)if(now-(v.t||0)>4000)ptrs.delete(k)}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});ov.setPointerCapture(e.pointerId);
  if(ptrs.size===2){joy=null;stick.style.display='none';const q=[...ptrs.values()];pinch={d0:pd2(),z0:zoom,a0:pang(),y0:yaw,cx:(q[0].x+q[1].x)/2,cy:(q[0].y+q[1].y)/2,px:panX,pz:panZ};tutoEv('twofinger');return}
  if(ptrs.size===1){if(panX||panZ)panBack=true;joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0,t0:performance.now(),mv:0};stick.style.display='block';stick.style.left=e.clientX+'px';stick.style.top=e.clientY+'px';knob.style.transform=''}});
-ov.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&ptrs.size===2){setZoom(pinch.z0*pinch.d0/Math.max(10,pd2()));let da=pang()-pinch.a0;da=Math.atan2(Math.sin(da),Math.cos(da));setYaw(pinch.y0+da);{const q=[...ptrs.values()],dx=(q[0].x+q[1].x)/2-pinch.cx,dy=(q[0].y+q[1].y)/2-pinch.cy,k=.85*camL/innerHeight,cy=Math.cos(yaw),sy=Math.sin(yaw);panX=pinch.px-(cy*dx+sy*dy)*k;panZ=pinch.pz-(-sy*dx+cy*dy)*k;const pl=Math.hypot(panX,panZ);if(pl>260){panX*=260/pl;panZ*=260/pl}}panBack=false;return}
+ov.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});if(pinch&&ptrs.size===2){setZoom(pinch.z0*pinch.d0/Math.max(10,pd2()));let da=pang()-pinch.a0;da=Math.atan2(Math.sin(da),Math.cos(da));setYaw(pinch.y0+da);{const q=[...ptrs.values()],dx=(q[0].x+q[1].x)/2-pinch.cx,dy=(q[0].y+q[1].y)/2-pinch.cy,k=.85*camL/innerHeight,cy=Math.cos(yaw),sy=Math.sin(yaw);panX=pinch.px-(cy*dx+sy*dy)*k;panZ=pinch.pz-(-sy*dx+cy*dy)*k;const pl=Math.hypot(panX,panZ);if(pl>260){panX*=260/pl;panZ*=260/pl}}panBack=false;return}
  if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;joy.mv=Math.max(joy.mv,Math.hypot(dx,dy));const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}joy.dx=dx/m;joy.dy=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`});
-const endJoy=e=>{if(e.type==='pointerup'&&joy&&e.pointerId===joy.id&&ptrs.size===1&&joy.mv<10&&performance.now()-joy.t0<400)tapPick(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(joy&&e.pointerId===joy.id){joy=null;stick.style.display='none'}};ov.addEventListener('pointerup',endJoy);ov.addEventListener('pointercancel',endJoy);
+const endJoy=e=>{if(e.type==='pointerup'&&joy&&e.pointerId===joy.id&&ptrs.size===1&&joy.mv<10&&performance.now()-joy.t0<400)tapPick(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(joy&&e.pointerId===joy.id){joy=null;stick.style.display='none'}};ov.addEventListener('pointerup',endJoy);addEventListener('pointerup',e=>{if(ptrs.has(e.pointerId))endJoy(e)});addEventListener('pointercancel',e=>{if(ptrs.has(e.pointerId))endJoy(e)});ov.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId))endJoy(e)});addEventListener('touchend',e=>{if(!e.touches||e.touches.length===0){ptrs.clear();pinch=null;if(joy){joy=null;stick.style.display='none'}}},{passive:true});addEventListener('blur',()=>{ptrs.clear();pinch=null;joy=null;stick.style.display='none'});ov.addEventListener('pointercancel',endJoy);
 ov.addEventListener('wheel',e=>{e.preventDefault();if(e.shiftKey)setYaw(yaw+e.deltaY*.004);else setZoom(zoom*Math.exp(e.deltaY*.0015))},{passive:false});
 let yaw=0;try{yaw=+localStorage.getItem('b17yaw')||0}catch(e){}const setYaw=v=>{yaw=v;try{localStorage.setItem('b17yaw',yaw)}catch(e){}};const pang=()=>{const a=[...ptrs.values()];return Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x)};
 addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')setZoom(zoom/1.25);if(e.key==='-')setZoom(zoom*1.25);if(e.key==='e'||e.key==='E')setYaw(yaw-.3);if(e.key==='r'||e.key==='R')setYaw(yaw+.3)});
@@ -2357,7 +2357,7 @@ OBJS.push({id:'maison_wm',n:'la boîte aux lettres de Maé et Will',c:[-4.5,217.
  for(let y=0;y<MH;y++)for(let x=MINX;x<MW;x++){const t=map[y][x];if(t!==FIELD&&t!==COLZA)continue;for(let k=0;k<2;k++){const r=hs(x,y,k),z=y+.25+k*.5;
   if(t===FIELD){const hh=.42+r*.22,e=Hz(x+.5,z);M4.compose(V.set(x+.5,e+hh/2-.05,z),Q,SC.set(1.02,hh,.3));wh.setMatrixAt(a,M4);wh.setColorAt(a,C3.set(WC[Math.floor(r*4)]));a++}
   else{const hh=.5+r*.22,e=Hz(x+.5,z);M4.compose(V.set(x+.5,e+hh/2-.05,z),Q,SC.set(1.02,hh,.3));cs.setMatrixAt(b,M4);cs.setColorAt(b,C3.set(r<.5?'#5f8f3a':'#6a9a42'));M4.compose(V.set(x+.5,e+hh+.01,z),Q,SC.set(1.02,.16,.44));cf.setMatrixAt(b,M4);cf.setColorAt(b,C3.set(FC[Math.floor(r*3)]));b++}}}
- wh.count=a;cs.count=b;cf.count=b;for(const m of[wh,cs,cf]){m.castShadow=true;m.receiveShadow=true;scene.add(m)}}
+ wh.count=a;cs.count=b;cf.count=b;for(const m of[wh,cs,cf]){m.castShadow=false;m.receiveShadow=true;scene.add(m)}}
 
 /* ===================== HISTOIRE : « La longère de chez Belot » ===================== */
 const oObj=(...ids)=>(e,d)=>e==='act'&&ids.includes(d.T.obj);
@@ -2756,7 +2756,8 @@ function separate(){const rad=o=>(o.kind==='horse'?13*(o.big||1):7);const L=CH.f
 const angLerp=(a,b,t)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t};
 
 let last=performance.now(),acc=0,slow=0,sec=0,lastSave=0;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+let pfA=16,pfT=0,rdpr=0;function perfTick(ms){pfA+=(ms-pfA)*.05;pfT+=ms;if(pfT<2000)return;pfT=0;const mx=Math.min(devicePixelRatio||1,2);if(!rdpr)rdpr=mx;let n=rdpr;if(pfA>21&&rdpr>1)n=Math.max(1,rdpr-.25);else if(pfA<13&&rdpr<mx)n=Math.min(mx,rdpr+.25);if(n!==rdpr){rdpr=n;renderer.setPixelRatio(rdpr);renderer.setSize(W,H,false)}}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);perfTick(now-last);last=now;
  const paused=document.querySelector('.ov.show');const c=CH[active];
  if(!paused){
   let mx=(keys['arrowright']||keys['d']?1:0)-(keys['arrowleft']||keys['q']||keys['a']?1:0),my=(keys['arrowdown']||keys['s']?1:0)-(keys['arrowup']||keys['z']||keys['w']?1:0);
@@ -2810,7 +2811,7 @@ function draw(now,dt){const c=CH[active];const t=now/1000;
  marker.position.set(c.px*S,Hz(c.px*S,c.py*S)+hgt(c)+.35+Math.sin(t*5)*.06,c.py*S);marker.rotation.y=t*2;
  /* caméra */
  const tgt=new THREE.Vector3(c.px*S+panX,onTramp(c.px,c.py)?.6:0,c.py*S+panZ);{const w=Math.max(0,Math.min(1,(zoom-4)/Math.max(7,zMax()*.8-4)));if(w>0){tgt.x+=((MW+MINX)/2-tgt.x)*w;tgt.z+=(MH/2-tgt.z)*w}}const tanH=Math.tan(cam.fov*Math.PI/360)*cam.aspect;const L=Math.max(13,Math.min(34,6.5/tanH))*zoom;camL=L;const el=Math.max(.62,Math.min(zoom>5?1.45:1.2,.5+L*.022));
- const nA=envUpdate(dt,camLook.x,camLook.z);scene.fog.near=Math.max(2,(L+6)*(1-wx.cur.fog*.85));scene.fog.far=(L+55+L*.5)*(1-wx.cur.fog*.5);const sh=Math.max(10,Math.min(30,L*.8));if(sun.shadow.camera.right!==sh){Object.assign(sun.shadow.camera,{left:-sh,right:sh,top:sh,bottom:-sh});sun.shadow.camera.updateProjectionMatrix()}
+ const nA=envUpdate(dt,camLook.x,camLook.z);scene.fog.near=Math.max(2,(L+6)*(1-wx.cur.fog*.85));scene.fog.far=(L+55+L*.5)*(1-wx.cur.fog*.5);const sh=Math.max(10,Math.min(24,L*.7));{const want=renderer.shadowMap.enabled?L<48:L<38;if(renderer.shadowMap.enabled!==want){renderer.shadowMap.enabled=want;sun.castShadow=want;scene.traverse(o=>{if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.needsUpdate=true)}})}}if(sun.shadow.camera.right!==sh){Object.assign(sun.shadow.camera,{left:-sh,right:sh,top:sh,bottom:-sh});sun.shadow.camera.updateProjectionMatrix()}
  if($('ovIntro').classList.contains('show')){const a=t*.12;tgt.set(38,0,64);camLook.lerp(tgt,camInit?Math.min(1,dt*2):1);camInit=true;cam.position.set(38+Math.sin(a)*34,26,64+Math.cos(a)*34);cam.lookAt(38,0,62);sun.position.set(28,22,72);sun.target.position.set(38,0,64);renderer.render(scene,cam);oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,ov.width,ov.height);return}
  camLook.lerp(tgt,camInit?Math.min(1,dt*6):1);camPos.set(camLook.x+Math.sin(yaw)*L*Math.cos(el),camLook.y+L*Math.sin(el),camLook.z+Math.cos(yaw)*L*Math.cos(el));if(!camInit){camInit=true}
  cam.position.copy(camPos);cam.lookAt(camLook.x-Math.sin(yaw)*.6,camLook.y,camLook.z-Math.cos(yaw)*.6);
