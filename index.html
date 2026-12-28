@@ -128,6 +128,7 @@ body.placing #top,body.placing #strip,body.placing #acts,body.placing #panel,bod
 body:not(.intro) #sndHint{display:none}
 @keyframes pulse{0%{transform:scale(1)}100%{transform:scale(1.08)}}
 #bPlay{animation:wig 2.4s ease-in-out infinite}
+#bNew{display:block;margin:10px auto 0;padding:9px 16px;border:3px solid #20170f;border-radius:10px;background:#fff;font-size:10px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}#bNew.warn{background:#ff8a7a}
 @keyframes wig{0%,80%,100%{transform:none}85%{transform:rotate(-4deg) scale(1.06)}90%{transform:rotate(4deg) scale(1.06)}95%{transform:rotate(-2deg)}}
 details{margin-top:8px;text-align:left;font-size:14px}summary{cursor:pointer;font-weight:800;text-align:center}
 #ovIntro .card{max-height:none}
@@ -204,6 +205,8 @@ input{font:16px Nunito,sans-serif;padding:10px;border:3px solid var(--ink);borde
     <canvas id="introArt" width="420" height="64"></canvas>
     <p>Une maison, une famille, des animaux… et des points à gagner ! Tu commences avec <b>Pooky</b> : un petit tutoriel te montre comment jouer.</p>
     <button class="big px" id="bPlay">Jouer</button>
+    <button class="px" id="bNew" style="display:none">Nouvelle partie</button>
+    <p id="saveInfo" style="display:none;font-size:13px;margin:6px 0 0"></p>
     <details><summary>Comment jouer</summary><p>Glisse le doigt pour te déplacer. Avec deux doigts : glisse pour explorer la carte, pince pour zoomer, tourne pour faire pivoter la vue. Chaque personnage adore un objet et en aime ou déteste d'autres : ramasser ce qu'il n'aime pas fait perdre des points, mais tu peux l'offrir à quelqu'un d'autre. Approche-toi d'un personnage, d'un animal ou d'un objet : un menu propose trois actions, bonnes ou mauvaises, chacune avec un délai avant de recommencer. Garde tout le monde de bonne humeur pour gagner des bonus.</p></details>
   </div>
 </div></div>
@@ -957,8 +960,8 @@ let GSAVE=null,gReady=false;
 let items=[],reserve={},bonus=0,active=0,pname='',floats=[],lastBonus=Date.now(),pairCd={};
 const total=()=>CH.reduce((s,c)=>s+c.pts,0)+bonus;
 function state(){return{g:gReady?GM:GSAVE,health:maeHP().health,sick:!!maeHP().sick,gate:gateOpen,v:5,t:Date.now(),active,bonus,reserve,pname,ch:CH.map(c=>({pts:c.pts,count:c.count,mood:c.mood,u:c.unlocked,px:c.px,py:c.py}))}}
-function save(){try{localStorage.setItem('b17',JSON.stringify(state()))}catch(e){}}
-function apply(s){if(!s||!s.ch)return;/* anciennes parties : Lily (n° 10) n'est plus jouable */if(s.ch.length===11){s=Object.assign({},s,{ch:s.ch.slice()});const L=s.ch.splice(9,1)[0],E=s.ch[8],K=s.ch[9];if(K&&((L&&(L.count||0)>=10)||(E&&(E.count||0)>=10)))K.u=true;s.active=s.active===9?0:s.active===10?9:s.active;s.bonus=(s.bonus||0)+((L&&L.pts)||0)}if(s.g){GSAVE=s.g;if(gReady){Object.assign(GM,JSON.parse(JSON.stringify(s.g)));GM.up.forEach(buildUp);updStar()}}gateOpen=!!s.gate;{const m=CH.find(x=>x.id==='mae');m.health=s.health??100;m.sick=!!s.sick}active=s.active||0;bonus=s.bonus||0;reserve=s.reserve||{};pname=s.pname||'';const away=Math.max(0,(Date.now()-(s.t||Date.now()))/1000);s.ch.forEach((d,i)=>{const c=CH[i];if(!c)return;c.pts=d.pts||0;c.count=d.count||0;c.unlocked=!!d.u||i===0;c.mood=Math.max(15,Math.min(100,(d.mood??75)-away*0.02));c.lastJoy=Date.now();if(s.v>=5&&d.px&&canAt(d.px,d.py,c.kind)){c.px=d.px;c.py=d.py;c.tx=c.px;c.ty=c.py}})}
+function save(){if(window.__noSave)return;try{localStorage.setItem('b17',JSON.stringify(state()))}catch(e){}}
+function apply(s){if(s&&s.pname&&!s.ch){pname=s.pname;return}if(!s||!s.ch)return;/* anciennes parties : Lily (n° 10) n'est plus jouable */if(s.ch.length===11){s=Object.assign({},s,{ch:s.ch.slice()});const L=s.ch.splice(9,1)[0],E=s.ch[8],K=s.ch[9];if(K&&((L&&(L.count||0)>=10)||(E&&(E.count||0)>=10)))K.u=true;s.active=s.active===9?0:s.active===10?9:s.active;s.bonus=(s.bonus||0)+((L&&L.pts)||0)}if(s.g){GSAVE=s.g;if(gReady){Object.assign(GM,JSON.parse(JSON.stringify(s.g)));GM.up.forEach(buildUp);updStar()}}gateOpen=!!s.gate;{const m=CH.find(x=>x.id==='mae');m.health=s.health??100;m.sick=!!s.sick}active=s.active||0;bonus=s.bonus||0;reserve=s.reserve||{};pname=s.pname||'';const away=Math.max(0,(Date.now()-(s.t||Date.now()))/1000);s.ch.forEach((d,i)=>{const c=CH[i];if(!c)return;c.pts=d.pts||0;c.count=d.count||0;c.unlocked=!!d.u||i===0;c.mood=Math.max(15,Math.min(100,(d.mood??75)-away*0.02));c.lastJoy=Date.now();if(s.v>=5&&d.px&&canAt(d.px,d.py,c.kind)){c.px=d.px;c.py=d.py;c.tx=c.px;c.ty=c.py}})}
 let hadSave=false;try{const s=localStorage.getItem('b17');if(s){hadSave=true;apply(JSON.parse(s))}}catch(e){}
 
 /* ---------- objets ---------- */
@@ -1815,14 +1818,16 @@ function showUnlock(i){const c=CH[i];const a=$('unArt'),g=a.getContext('2d');g.c
   clearInterval(window.__parSnd);window.__parSnd=setInterval(()=>{if(!document.body.classList.contains('intro')){clearInterval(window.__parSnd);return}const r=Math.random();if(r<.3)sfx('bark');else if(r<.5)sfx('cluck');else if(r<.62)sfx('neigh');else if(r<.75){const L=letters(),l=L[Math.floor(Math.random()*L.length)];if(l){l.classList.remove('boing');void l.offsetWidth;l.classList.add('boing');sfx('boing')}}},2300)};
  $('sndHint').onclick=e=>{e.stopPropagation();startSnd()};$('ovIntro').addEventListener('pointerdown',()=>startSnd());
  document.querySelector('.ttl').addEventListener('click',e=>{const l=e.target.closest('i');if(l&&sndOn){sfx('boing')}})}
-document.body.classList.add('intro');$('bPlay').onclick=()=>{$('ovIntro').classList.remove('show');document.body.classList.remove('intro');audioInit();sfx('unlock');if(!pname){$('ovName').classList.add('show');setTimeout(()=>{try{$('nmInput').focus()}catch(e){}},300)}else{save();tutoStart()}};
+document.body.classList.add('intro');{let armed=0;$('bNew').onclick=()=>{if(Date.now()>armed){armed=Date.now()+4000;$('bNew').textContent='Sûr ? Ta partie sera effacée — touche encore';$('bNew').classList.add('warn');try{sfx('bad')}catch(e){}setTimeout(()=>{if(Date.now()>armed){$('bNew').textContent='Nouvelle partie';$('bNew').classList.remove('warn')}},4100);return}
+  const nm=pname||'';try{for(const k of['b17','b17tuto','b17yaw','b17zoom'])localStorage.removeItem(k);if(nm)localStorage.setItem('b17',JSON.stringify({pname:nm,v:5}))}catch(e){}window.__noSave=true;location.reload()}}
+$('bPlay').onclick=()=>{$('ovIntro').classList.remove('show');document.body.classList.remove('intro');audioInit();sfx('unlock');if(!pname){$('ovName').classList.add('show');setTimeout(()=>{try{$('nmInput').focus()}catch(e){}},300)}else{save();tutoStart()}};
 $('nmGo').onclick=()=>{const v=$('nmInput').value.trim().slice(0,18);if(!v){$('nmInput').focus();return}pname=v;$('ovName').classList.remove('show');sfx('unlock');save();lastPushed=-1;try{push()}catch(e){}toast(`Bonne partie, ${pname} !`,2400);tutoStart()};$('nmInput').onkeydown=e=>{if(e.key==='Enter')$('nmGo').click()};
 $('bStory').onclick=()=>{if(gReady&&GM.story)stJournal()};$('stChip').onclick=e=>{e.stopPropagation();if(gReady&&GM.story)stJournal()};
 $('bHome').onclick=()=>{try{if(driving)endDrive(true)}catch(e){}try{if(riding)dismount()}catch(e){}try{if(biking)dropBike()}catch(e){}
  for(const c of CH){if(!c.unlocked||c.inVan)continue;const R=c.kind==='horse'?[21,30,25,35]:[32,56,44,77];const p=randIn(R,c.kind);if(!p)continue;c.px=p[0];c.py=p[1];c.path=null;c.anim=null;c.jumpT=0;c.walk=0;c.escJump=0}
  panX=panZ=0;sfx('unlock');toast('Tout le monde est rentré à la maison ! Les chevaux sont sous l’abri.',3000);hudSlow();try{save()}catch(e){}};
 $('bHelp').onclick=()=>{$('ovIntro').classList.add('show');document.body.classList.add('intro');sfx('click')};
-if(hadSave)$('bPlay').textContent='Reprendre';
+if(hadSave&&(total()>0||CH.filter(c=>c.unlocked).length>1)){$('bPlay').textContent='Reprendre la partie';const nu=CH.filter(c=>c.unlocked).length;$('bNew').style.display='block';$('saveInfo').style.display='block';$('saveInfo').textContent=(pname?pname+' · ':'')+total()+' points · '+nu+' perso'+(nu>1?'s':'')+' débloqué'+(nu>1?'s':'')}
 
 /* ---------- classement ---------- */
 let db=null,uid=null,board=[],lastPush=0,lastPushed=-1;
